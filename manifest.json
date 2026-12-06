@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "6f1c2a4e-8b7d-4e5f-9a3b-2c1d0e9f8a71",
+    "name": "Multiple Remote Sync",
+    "description": "Compare libraries with other Jellyfin servers and download or replace media from them.",
+    "overview": "Compare and sync movies and music libraries with remote Jellyfin servers",
+    "owner": "manuel-alcocer",
+    "category": "General",
+    "versions": [
+      {
+        "version": "1.0.1.0",
+        "changelog": "Plugin renamed to Multiple Remote Sync",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/releases/download/v1.0.1.0/multiple-remote-sync_1.0.1.0.zip",
+        "checksum": "afda8b8e0f310fc4b659cf8c6cf85125",
+        "timestamp": "2026-12-06T11:11:53Z"
+      }
+    ]
+  }
+]
