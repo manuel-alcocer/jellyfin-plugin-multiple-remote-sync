@@ -4,9 +4,14 @@
 
 [![Donar con PayPal](https://img.shields.io/badge/Donar-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2) Si el plugin te resulta útil, puedes apoyarlo con una [donación](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2).
 
-Multiple Remote Sync es un plugin de Jellyfin que compara tus bibliotecas de **películas** y **música**
-con las de otros servidores Jellyfin, te enseña qué te falta o qué tienes distinto y descarga lo que
-elijas mediante una cola que trabaja en las horas que tú decidas.
+Multiple Remote Sync es un plugin de Jellyfin para mantener sincronizados **tus propios servidores
+Jellyfin**: por ejemplo el de casa y el de la segunda residencia, un servidor de copia de seguridad o
+uno nuevo al que te estás mudando. Compara tus bibliotecas de **películas** y **música** con las de
+tu otro servidor, te enseña qué falta o qué es distinto y descarga lo que elijas mediante una cola
+que trabaja en las horas que tú decidas.
+
+La interfaz está en **español** e **inglés** y sigue el idioma de visualización configurado en
+Jellyfin.
 
 - [Instalación](#instalación)
 - [Conceptos](#conceptos)
@@ -35,7 +40,8 @@ Descarga `multiple-remote-sync_<versión>.zip` de las
 [releases](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/releases),
 descomprímelo en `<config de jellyfin>/plugins/MultipleRemoteSync_<versión>/` y reinicia Jellyfin.
 
-El plugin aparece en el menú lateral del panel como **Multiple Remote Sync**.
+El plugin aparece en el menú lateral del panel como **Multiple Remote Sync**. Instálalo en el
+servidor que debe recibir el contenido; en el otro servidor no hace falta instalar nada.
 
 > **Zona horaria:** los horarios usan la hora del servidor. La imagen Docker oficial de Jellyfin
 > funciona en UTC salvo que definas `TZ` (por ejemplo `TZ=Europe/Madrid`).
@@ -44,16 +50,16 @@ El plugin aparece en el menú lateral del panel como **Multiple Remote Sync**.
 
 | Concepto | Qué es |
 |---|---|
-| **Credencial** | URL, usuario y contraseña de otro servidor Jellyfin. |
+| **Credencial** | URL, usuario y contraseña de tu otro servidor Jellyfin. |
 | **Sincronización** | Qué bibliotecas comparar, dónde descargar, cuándo comparar y descargar, qué diferencias interesan y con qué filtro. Puedes tener tantas como quieras mientras se diferencien en algo. |
 | **Comparación** | Lee las bibliotecas de ambos lados y clasifica cada elemento. |
 | **Cola** | Lista de descargas pendientes. Se descarga de una en una y solo dentro de la franja de la sincronización (o cuando tú lo fuerzas). |
 
 ## 1. Credenciales
 
-![Credenciales](images/01-credentials.png)
+![Credenciales](images/es/01-credentials.png)
 
-Pulsa **+ Nueva credencial** y escribe nombre, URL del servidor remoto, usuario y contraseña.
+Pulsa **+ Nueva credencial** y escribe nombre, URL del otro servidor, usuario y contraseña.
 Al guardar se comprueba el inicio de sesión.
 
 - No hace falta clave de API: se inicia sesión como un usuario normal.
@@ -65,7 +71,7 @@ Al guardar se comprueba el inicio de sesión.
 
 Pulsa **+ Nueva sincronización**. El formulario tiene seis pasos:
 
-![Editor de sincronización](images/02-editor.png)
+![Editor de sincronización](images/es/02-editor.png)
 
 **1 · Credencial y bibliotecas**
 
@@ -83,7 +89,7 @@ Pulsa **+ Nueva sincronización**. El formulario tiene seis pasos:
 - **En otra carpeta**: todo se descarga ahí y tu biblioteca no se toca. Al pulsar el campo se abre
   un selector de carpetas del servidor:
 
-![Selector de carpetas](images/03-folder-picker.png)
+![Selector de carpetas](images/es/03-folder-picker.png)
 
   - **Sugerencias**: `/media`, las carpetas de tus bibliotecas y las carpetas alternativas que ya usas.
   - Pulsa una carpeta para entrar y **⬆** para subir. También puedes escribir una ruta y pulsar Enter.
@@ -116,7 +122,7 @@ Al guardar una sincronización nueva se lanza la primera comparación.
 
 ## 3. La tarjeta de cada sincronización
 
-![Tarjeta de sincronización](images/04-sync-card.png)
+![Tarjeta de sincronización](images/es/04-sync-card.png)
 
 Cada sincronización muestra su resumen (credencial, destino, próximos horarios, tipos, filtro,
 resultado de la última comparación y elementos en cola) y estos botones:
@@ -145,24 +151,24 @@ letras **Todo # A … Z** y un buscador.
 
 En las sincronizaciones de música, **Ver por** permite elegir cómo agrupar (por defecto **Álbumes**):
 
-![Vista por álbumes](images/05-view-albums.png)
+![Vista por álbumes](images/es/05-view-albums.png)
 
 - **Álbumes**: una fila por álbum con artista, año, número de canciones y resumen de calidad. Marcar
   el álbum marca todas sus canciones; con **▸** se despliega para marcar o desmarcar canciones
   sueltas. Si solo hay algunas marcadas, la casilla del álbum queda a medias.
 - **Artistas**: una fila por artista que se despliega en sus álbumes, y cada álbum en sus canciones.
 
-![Vista por artistas](images/06-view-artists.png)
+![Vista por artistas](images/es/06-view-artists.png)
 
 - **Canciones**: la lista completa de canciones, una por fila.
 
-![Vista por canciones](images/07-view-songs.png)
+![Vista por canciones](images/es/07-view-songs.png)
 
 En *Álbumes* la letra es la del nombre del álbum; en *Artistas* y *Canciones*, la del artista.
 
 ## 5. La cola de transferencias
 
-![Cola](images/08-queue.png)
+![Cola](images/es/08-queue.png)
 
 - Se descarga **un elemento cada vez**. Lo encolado por una sincronización espera a su franja
   (*Esperando franja*).
@@ -199,6 +205,10 @@ como `*.rcpart` y se mueve a su sitio al terminar.
 
 **Error de permisos al descargar.** El usuario con el que se ejecuta Jellyfin debe poder escribir en
 la carpeta de destino. El selector de carpetas lo comprueba antes de aceptarla.
+
+**¿Cómo cambio el idioma?** El plugin usa el idioma de visualización de tu usuario de Jellyfin
+(*Ajustes → Visualización → Idioma de visualización*). Las variantes de español muestran la
+interfaz en español; cualquier otro idioma, en inglés.
 
 **«Ya existe una sincronización idéntica».** Dos sincronizaciones deben diferenciarse en algo
 (bibliotecas, destino, horarios, tipos o filtro). El nombre no cuenta.

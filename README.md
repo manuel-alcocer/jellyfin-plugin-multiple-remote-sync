@@ -5,16 +5,19 @@
 If this plugin is useful to you, you can support its development with a
 [donation via PayPal](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2). Thank you!
 
-Compare your **movies** and **music** libraries with libraries on other Jellyfin servers, see what
-is missing or different, and bring media over through a scheduled download queue.
+Keep **your own Jellyfin servers** in sync — your home server and the one at your holiday home, a
+backup server, or a new server you are moving to. Compare your **movies** and **music** libraries
+with the other server, see what is missing or different, and bring media over through a scheduled
+download queue.
 
-- Log in to remote servers with a normal **username and password** (no API key needed).
+- Log in to your other server with a normal **username and password** (no API key needed).
 - Define **synchronizations**: which libraries, where to download, when to compare and when to
   download, which kind of differences and which filter.
 - Review the results with links to each item in the local and remote web clients, mark what you
   want, and let the queue download it inside the sync's time window — or right away.
 
-Requires **Jellyfin 12.x**. The UI is in Spanish; the manual is available in English and Spanish.
+Requires **Jellyfin 12.x**. The UI and the manual are available in **English** and **Spanish**; the UI follows
+the Jellyfin display language.
 
 ## Installation
 
@@ -37,7 +40,7 @@ The plugin page appears in the dashboard side menu as **Multiple Remote Sync**.
 - 📘 [User manual (English)](docs/MANUAL.en.md)
 - 📗 [Manual de usuario (español)](docs/MANUAL.es.md)
 
-![Albums view](docs/images/05-view-albums.png)
+![Albums view](docs/images/en/05-view-albums.png)
 
 Highlights:
 
