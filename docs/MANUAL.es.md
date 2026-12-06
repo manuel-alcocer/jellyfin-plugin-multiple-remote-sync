@@ -173,6 +173,7 @@ En *Álbumes* la letra es la del nombre del álbum; en *Artistas* y *Canciones*,
 
 ![Cola](images/es/08-queue.png)
 
+- La cabecera indica cuántos elementos hay en cola y cuánto queda por descargar, en GiB.
 - Se descarga **un elemento cada vez**. Lo encolado por una sincronización espera a su franja
   (*Esperando franja*).
 - Por elemento: **▲ ▼** para reordenar, **Ejecutar ahora** (ignora la franja), **Cancelar**,

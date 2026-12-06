@@ -173,6 +173,7 @@ In *Albums* the letter is the album name's; in *Artists* and *Songs*, the artist
 
 ![Queue](images/en/08-queue.png)
 
+- The header shows how many items are queued and how much is left to download, in GiB.
 - Items are downloaded **one at a time**. Items queued by a sync wait for its window
   (*Waiting for window*).
 - Per item: **▲ ▼** to reorder, **Run now** (ignores the window), **Cancel**, **Retry** (if it

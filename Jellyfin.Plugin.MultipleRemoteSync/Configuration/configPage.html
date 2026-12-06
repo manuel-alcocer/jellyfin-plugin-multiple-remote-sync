@@ -436,7 +436,7 @@
                     songsAbbrOne: '1 song', songsAbbr: '{0} songs', withBetter: '{0} with remote better', inAlt: '{0} in alternate folder', markN: 'Mark {0} songs',
                     collapse: 'Collapse', expand: 'Expand', songOne: '1 song', songMany: '{0} songs', albumOne: '1 album', albumMany: '{0} albums',
                     markForDownload: 'Mark for download', adding: 'Adding {0} items to the queue…', marked: '{0} items marked for download',
-                    errorsN: '{0} errors: {1}', pausedPrefix: 'Paused · ', inQueue: '{0} queued', waitingN: ' ({0} waiting for their window)',
+                    errorsN: '{0} errors: {1}', pausedPrefix: 'Paused · ', inQueue: '{0} queued', queueSize: ' · {0} to download', waitingN: ' ({0} waiting for their window)',
                     downloadingX: ' · downloading: {0}', moveUp: 'Move up', moveDown: 'Move down', runNow: 'Run now',
                     runNowTitle: 'Run as soon as the current transfer finishes, ignoring the window', retry: 'Retry', remove: 'Remove',
                     deletedSync: '(deleted)', manual: 'manual', waitingWindow: 'Waiting for window', forced: 'forced', queueEmpty: 'The queue is empty'
@@ -508,7 +508,7 @@
                     songsAbbrOne: '1 canc.', songsAbbr: '{0} canc.', withBetter: '{0} con remoto mejor', inAlt: '{0} en carpeta alternativa', markN: 'Marcar {0} canciones',
                     collapse: 'Plegar', expand: 'Desplegar', songOne: '1 canción', songMany: '{0} canciones', albumOne: '1 álbum', albumMany: '{0} álbumes',
                     markForDownload: 'Marcar para descargar', adding: 'Añadiendo {0} elementos a la cola…', marked: '{0} elementos marcados para descargar',
-                    errorsN: '{0} errores: {1}', pausedPrefix: 'En pausa · ', inQueue: '{0} en cola', waitingN: ' ({0} esperando su franja)',
+                    errorsN: '{0} errores: {1}', pausedPrefix: 'En pausa · ', inQueue: '{0} en cola', queueSize: ' · {0} por descargar', waitingN: ' ({0} esperando su franja)',
                     downloadingX: ' · descargando: {0}', moveUp: 'Subir', moveDown: 'Bajar', runNow: 'Ejecutar ahora',
                     runNowTitle: 'Ejecutar en cuanto termine la transferencia actual, ignorando la franja', retry: 'Reintentar', remove: 'Quitar',
                     deletedSync: '(eliminada)', manual: 'manual', waitingWindow: 'Esperando franja', forced: 'forzado', queueEmpty: 'La cola está vacía'
@@ -623,6 +623,11 @@
             function setStatus(el, text, kind) {
                 el.className = 'rc-status' + (kind ? ' rc-' + kind : '');
                 el.textContent = text;
+            }
+
+            // Always in GiB, e.g. "12.34 GiB"; prefixed with "≥" when some sizes are unknown.
+            function fmtGiB(bytes, partial) {
+                return (partial ? '≥ ' : '') + (bytes / 1073741824).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' GiB';
             }
 
             function fmtSize(bytes) {
@@ -1563,7 +1568,12 @@
                     const pending = jobs.filter(j => j.State === 'Queued').length;
                     const waiting = jobs.filter(j => j.WaitingForWindow).length;
                     const running = jobs.find(j => j.State === 'Running');
+                    // Bytes still to download: queued items plus what is left of the running one.
+                    const left = jobs.filter(j => j.State === 'Queued' || j.State === 'Running');
+                    const leftBytes = left.reduce((sum, j) => sum + Math.max(0, (j.TotalBytes || 0) - (j.State === 'Running' ? (j.DownloadedBytes || 0) : 0)), 0);
+                    const unknownSize = left.some(j => !j.TotalBytes);
                     $('#rcQueueSummary').textContent = (q.Paused ? t('pausedPrefix') : '') + t('inQueue', pending) +
+                        (left.length ? t('queueSize', fmtGiB(leftBytes, unknownSize)) : '') +
                         (waiting ? t('waitingN', waiting) : '') +
                         (running ? t('downloadingX', running.DisplayName) : '');
 
