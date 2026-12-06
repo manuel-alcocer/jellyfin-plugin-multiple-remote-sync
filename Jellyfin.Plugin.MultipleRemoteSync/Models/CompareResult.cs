@@ -38,9 +38,9 @@ public class DiffEntry
 
 public class CompareResult
 {
-    public string LocalLibraryId { get; set; } = string.Empty;
+    public List<string> LocalLibraryIds { get; set; } = [];
 
-    public string RemoteLibraryId { get; set; } = string.Empty;
+    public List<string> RemoteLibraryIds { get; set; } = [];
 
     public string CollectionType { get; set; } = string.Empty;
 

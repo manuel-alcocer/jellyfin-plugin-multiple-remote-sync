@@ -16,7 +16,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         : base(applicationPaths, xmlSerializer)
     {
         Instance = this;
-        if (Configuration.MigrateLegacyServer())
+        if (Configuration.MigrateLegacyServer() | Configuration.MigrateLegacyLibraries())
         {
             SaveConfiguration();
         }

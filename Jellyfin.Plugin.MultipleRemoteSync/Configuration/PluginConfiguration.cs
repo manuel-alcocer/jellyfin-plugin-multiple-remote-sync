@@ -56,6 +56,36 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Moves the legacy single-server settings into <see cref="RemoteServers"/>.
     /// Returns true when something changed.
     /// </summary>
+    /// <summary>
+    /// Moves the single library ids of syncs created before 1.0.3 into the library id lists.
+    /// </summary>
+    public bool MigrateLegacyLibraries()
+    {
+        var changed = false;
+        foreach (var sync in Syncs)
+        {
+            if (sync.LocalLibraryIds.Count == 0 && !string.IsNullOrEmpty(sync.LocalLibraryId))
+            {
+                sync.LocalLibraryIds.Add(sync.LocalLibraryId);
+                changed = true;
+            }
+
+            if (sync.RemoteLibraryIds.Count == 0 && !string.IsNullOrEmpty(sync.RemoteLibraryId))
+            {
+                sync.RemoteLibraryIds.Add(sync.RemoteLibraryId);
+                changed = true;
+            }
+
+            if (sync.LocalLibraryId.Length > 0 || sync.RemoteLibraryId.Length > 0)
+            {
+                sync.LocalLibraryId = sync.RemoteLibraryId = string.Empty;
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
     public bool MigrateLegacyServer()
     {
         if (string.IsNullOrWhiteSpace(RemoteUrl))

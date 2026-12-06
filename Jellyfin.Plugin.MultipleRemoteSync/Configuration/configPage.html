@@ -80,6 +80,10 @@
         #multipleRemoteSyncPage .rc-state-Completed { color: #6bd66b; }
         #multipleRemoteSyncPage .rc-state-Failed { color: #ff6b6b; }
         #multipleRemoteSyncPage .rc-state-Cancelled { opacity: .6; }
+        #multipleRemoteSyncPage .rc-libbox { display: flex; flex-direction: column; gap: .1em; min-height: 2.4em; max-height: 12em; overflow: auto;
+            padding: .3em .6em; background: #292929; border: 1px solid rgba(255,255,255,.15); border-radius: 4px; }
+        #multipleRemoteSyncPage .rc-libbox .rc-check { height: 2em; }
+        #multipleRemoteSyncPage .rc-grid.rc-top { align-items: flex-start; }
         #multipleRemoteSyncPage .rc-letters { display: flex; flex-wrap: wrap; gap: .2em; margin: .2em 0 .8em; }
         #multipleRemoteSyncPage .rc-letter { min-width: 2em; height: 2em; padding: 0 .4em; border: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: .9em;
             background: rgba(255,255,255,.08); color: inherit; }
@@ -158,10 +162,15 @@
                         <h3><b>1</b>Credencial y bibliotecas a comparar</h3>
                         <div class="rc-grid">
                             <label class="rc-field"><span>Credencial (servidor remoto)</span><select class="rc-input" id="edServer"></select></label>
-                            <label class="rc-field"><span>Biblioteca local</span><select class="rc-input" id="edLocal"></select></label>
-                            <label class="rc-field"><span>Biblioteca remota</span><select class="rc-input" id="edRemote"></select></label>
+                            <label class="rc-field"><span>Tipo</span><select class="rc-input" id="edType">
+                                <option value="movies">Películas</option><option value="music">Música</option></select></label>
                             <label class="rc-field"><span>Nombre (opcional)</span><input class="rc-input" type="text" id="edName" placeholder="Se genera automáticamente" /></label>
                         </div>
+                        <div class="rc-grid rc-top" style="margin-top:.8em">
+                            <div class="rc-field"><span>Bibliotecas locales (una o varias)</span><div class="rc-libbox" id="edLocal"></div></div>
+                            <div class="rc-field"><span>Bibliotecas remotas (una o varias)</span><div class="rc-libbox" id="edRemote"></div></div>
+                        </div>
+                        <div class="rc-muted" style="margin-top:.4em">Se juntan todas las locales y todas las remotas y se comparan entre sí: lo que tengas en cualquiera de las locales cuenta como «ya lo tengo», y si algo está en varias remotas se propone una sola vez (la mejor copia).</div>
                     </div>
 
                     <div class="rc-step">
@@ -600,10 +609,9 @@
                 if (sync) $('#edServer').value = sync.RemoteServerId;
                 $('#rcEditor').classList.remove('rc-hidden');
                 await reloadEditorLibraries();
-                $('#edLocal').innerHTML = state.localLibs.map(l =>
-                    '<option value="' + esc(l.Id) + '">' + esc(l.Name) + ' (' + (l.CollectionType === 'music' ? 'música' : 'películas') + ')</option>').join('');
-                if (sync) $('#edLocal').value = sync.LocalLibraryId;
-                onLocalChanged(sync);
+                const types = new Set(state.localLibs.map(l => l.CollectionType));
+                $('#edType').value = sync ? sync.CollectionType : (types.has('movies') || !types.size ? 'movies' : 'music');
+                onTypeChanged(sync);
 
                 $('#edName').value = sync ? sync.Name : '';
                 const custom = !!sync && sync.DestinationType === 'Custom';
@@ -648,16 +656,43 @@
                 }
             }
 
-            function onLocalChanged(sync) {
-                const local = state.localLibs.find(l => l.Id === $('#edLocal').value);
-                const remotes = state.remoteLibs.filter(r => !local || r.CollectionType === local.CollectionType);
-                $('#edRemote').innerHTML = remotes.map(r => '<option value="' + esc(r.Id) + '">' + esc(r.Name) + '</option>').join('') ||
-                    '<option value="">(no hay bibliotecas remotas de este tipo)</option>';
-                if (sync) $('#edRemote').value = sync.RemoteLibraryId;
-                $('#edLibFolder').innerHTML = (local ? local.Locations : []).map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('');
-                const isMusic = !!local && local.CollectionType === 'music';
+            function checkedIds(sel) {
+                return [...document.querySelectorAll(sel + ' input[type=checkbox]:checked')].map(c => c.value);
+            }
+
+            function libBox(libs, selected, empty) {
+                return libs.map(l => '<label class="rc-check"><input type="checkbox" value="' + esc(l.Id) + '"' +
+                    (selected.includes(l.Id) ? ' checked' : '') + '> ' + esc(l.Name) + '</label>').join('') ||
+                    '<span class="rc-muted" style="line-height:2em">' + empty + '</span>';
+            }
+
+            // Rebuilds the library check lists for the selected type. Keeps the current ticks unless a sync is given.
+            function onTypeChanged(sync) {
+                const type = $('#edType').value;
+                const locals = state.localLibs.filter(l => l.CollectionType === type);
+                const remotes = state.remoteLibs.filter(r => r.CollectionType === type);
+                let localSel = sync ? (sync.LocalLibraryIds || []) : checkedIds('#edLocal');
+                let remoteSel = sync ? (sync.RemoteLibraryIds || []) : checkedIds('#edRemote');
+                // A single candidate is ticked by default.
+                if (!sync && !localSel.some(id => locals.some(l => l.Id === id)) && locals.length === 1) localSel = [locals[0].Id];
+                if (!sync && !remoteSel.some(id => remotes.some(r => r.Id === id)) && remotes.length === 1) remoteSel = [remotes[0].Id];
+                $('#edLocal').innerHTML = libBox(locals, localSel, 'No hay bibliotecas locales de este tipo');
+                $('#edRemote').innerHTML = libBox(remotes, remoteSel, 'No hay bibliotecas remotas de este tipo');
+                onLocalChanged(sync);
+                const isMusic = type === 'music';
                 $('#edMinHeightWrap').classList.toggle('rc-hidden', isMusic);
                 $('#edLosslessWrap').classList.toggle('rc-hidden', !isMusic);
+            }
+
+            // Library destination folders: those of the ticked local libraries.
+            function onLocalChanged(sync) {
+                const ids = checkedIds('#edLocal');
+                const current = sync && sync.DestinationType !== 'Custom' ? sync.DestinationPath : $('#edLibFolder').value;
+                const libs = state.localLibs.filter(l => ids.includes(l.Id));
+                $('#edLibFolder').innerHTML = libs.flatMap(l => l.Locations.map(p =>
+                    '<option value="' + esc(p) + '">' + esc(p) + (libs.length > 1 ? ' (' + esc(l.Name) + ')' : '') + '</option>')).join('') ||
+                    '<option value="">(marca una biblioteca local)</option>';
+                if (current && [...$('#edLibFolder').options].some(o => o.value === current)) $('#edLibFolder').value = current;
             }
 
             function updateDestination() {
@@ -732,8 +767,8 @@
                 const body = {
                     Name: $('#edName').value,
                     RemoteServerId: $('#edServer').value,
-                    LocalLibraryId: $('#edLocal').value,
-                    RemoteLibraryId: $('#edRemote').value,
+                    LocalLibraryIds: checkedIds('#edLocal'),
+                    RemoteLibraryIds: checkedIds('#edRemote'),
                     DestinationType: custom ? 'Custom' : 'Library',
                     DestinationPath: custom ? $('#edCustomPath').value.trim() : $('#edLibFolder').value,
                     CompareEnabled: $('#edCompareEnabled').checked,
@@ -753,6 +788,10 @@
                     },
                     AutoQueue: $('#edAutoQueue').checked
                 };
+                if (!body.LocalLibraryIds.length || !body.RemoteLibraryIds.length) {
+                    setStatus($('#edStatus'), 'Marca al menos una biblioteca local y una remota', 'error');
+                    return;
+                }
                 if (custom && !body.DestinationPath.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(body.DestinationPath)) {
                     setStatus($('#edStatus'), 'Escribe una ruta absoluta (por ejemplo /media/descargas)', 'error');
                     return;
@@ -1141,8 +1180,9 @@
             });
             $('#edServer').addEventListener('change', async () => {
                 await reloadEditorLibraries();
-                onLocalChanged(null);
+                onTypeChanged(null);
             });
+            $('#edType').addEventListener('change', () => onTypeChanged(null));
             $('#rcKeepBackup').addEventListener('change', saveSettings);
             $('#rcScanAfter').addEventListener('change', saveSettings);
 

@@ -26,20 +26,40 @@ public class LibraryComparer
 
     public async Task<CompareResult> CompareAsync(CompareRequest request, CancellationToken cancellationToken)
     {
-        var library = _localReader.GetLibrary(request.LocalLibraryId)
-            ?? throw new ArgumentException("Local library not found");
+        var localIds = request.GetLocalIds();
+        var remoteIds = request.GetRemoteIds();
+        if (localIds.Count == 0 || remoteIds.Count == 0)
+        {
+            throw new ArgumentException("Select at least one local and one remote library");
+        }
 
-        var (kind, remoteType) = library.CollectionType switch
+        var libraries = localIds
+            .Select(id => _localReader.GetLibrary(id) ?? throw new ArgumentException($"Local library not found: {id}"))
+            .ToList();
+        var collectionType = libraries[0].CollectionType;
+        if (libraries.Any(l => l.CollectionType != collectionType))
+        {
+            throw new ArgumentException("All libraries of a comparison must be of the same type");
+        }
+
+        var (kind, remoteType) = collectionType switch
         {
             "movies" => (BaseItemKind.Movie, "Movie"),
             "music" => (BaseItemKind.Audio, "Audio"),
-            _ => throw new ArgumentException($"Unsupported library type '{library.CollectionType}'. Only movies and music are supported.")
+            _ => throw new ArgumentException($"Unsupported library type '{collectionType}'. Only movies and music are supported.")
         };
 
         var server = RemoteJellyfinClient.GetServer(request.RemoteServerId);
-        var local = _localReader.GetItems(request.LocalLibraryId, kind);
-        var remote = await _remoteClient.GetItemsAsync(server, request.RemoteLibraryId, remoteType, cancellationToken)
-            .ConfigureAwait(false);
+        var local = localIds.SelectMany(id => _localReader.GetItems(id, kind))
+            .DistinctBy(e => e.Id)
+            .ToList();
+        var remote = new List<MediaEntry>();
+        foreach (var id in remoteIds)
+        {
+            remote.AddRange(await _remoteClient.GetItemsAsync(server, id, remoteType, cancellationToken).ConfigureAwait(false));
+        }
+
+        remote = remote.DistinctBy(e => e.Id).ToList();
 
         var entries = Compare(local, remote, kind == BaseItemKind.Audio);
         var config = Plugin.Instance?.Configuration;
@@ -51,9 +71,9 @@ public class LibraryComparer
 
         return new CompareResult
         {
-            LocalLibraryId = request.LocalLibraryId,
-            RemoteLibraryId = request.RemoteLibraryId,
-            CollectionType = library.CollectionType,
+            LocalLibraryIds = localIds,
+            RemoteLibraryIds = remoteIds,
+            CollectionType = collectionType,
             Entries = entries
         };
     }
@@ -138,7 +158,7 @@ public class LibraryComparer
         var matchedLocal = new HashSet<MediaEntry>(ReferenceEqualityComparer.Instance);
         var result = new List<DiffEntry>();
 
-        foreach (var r in remote)
+        foreach (var r in DistinctRemote(remote, isMusic))
         {
             MediaEntry? match = null;
             foreach (var key in GetKeys(r, isMusic))
@@ -175,6 +195,31 @@ public class LibraryComparer
             .OrderBy(d => d.Status)
             .ThenBy(d => SortName(d.Remote ?? d.Local!, isMusic), StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>
+    /// The same item can exist in several remote libraries (or twice in one): keep only the best copy,
+    /// so it is reported and downloaded once.
+    /// </summary>
+    private static IEnumerable<MediaEntry> DistinctRemote(List<MediaEntry> remote, bool isMusic)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var ordered = remote
+            .OrderByDescending(e => isMusic && LosslessCodecs.Contains(e.AudioCodec ?? string.Empty))
+            .ThenByDescending(e => e.Height ?? 0)
+            .ThenByDescending(e => e.Bitrate ?? 0)
+            .ThenByDescending(e => e.Size ?? 0);
+        foreach (var item in ordered)
+        {
+            var keys = GetKeys(item, isMusic).ToList();
+            if (keys.Any(seen.Contains))
+            {
+                continue;
+            }
+
+            seen.UnionWith(keys);
+            yield return item;
+        }
     }
 
     private static string SortName(MediaEntry e, bool isMusic) =>

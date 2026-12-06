@@ -89,7 +89,20 @@ public class CompareRequest
 {
     public string RemoteServerId { get; set; } = string.Empty;
 
+    public List<string> LocalLibraryIds { get; set; } = [];
+
+    public List<string> RemoteLibraryIds { get; set; } = [];
+
+    /// <summary>Single library shortcut, used when <see cref="LocalLibraryIds"/> is empty.</summary>
     public string LocalLibraryId { get; set; } = string.Empty;
 
+    /// <summary>Single library shortcut, used when <see cref="RemoteLibraryIds"/> is empty.</summary>
     public string RemoteLibraryId { get; set; } = string.Empty;
+
+    public List<string> GetLocalIds() => Ids(LocalLibraryIds, LocalLibraryId);
+
+    public List<string> GetRemoteIds() => Ids(RemoteLibraryIds, RemoteLibraryId);
+
+    private static List<string> Ids(List<string> many, string single) =>
+        (many.Count > 0 ? many : [single]).Where(i => !string.IsNullOrWhiteSpace(i)).Distinct().ToList();
 }

@@ -22,8 +22,16 @@ public class SyncDefinition
     // 1. Credential and libraries
     public string RemoteServerId { get; set; } = string.Empty;
 
+    /// <summary>Local libraries compared as a whole (all of the same type).</summary>
+    public List<string> LocalLibraryIds { get; set; } = [];
+
+    /// <summary>Remote libraries compared as a whole (same type as the local ones).</summary>
+    public List<string> RemoteLibraryIds { get; set; } = [];
+
+    /// <summary>Legacy single local library (before 1.0.3); migrated into <see cref="LocalLibraryIds"/>.</summary>
     public string LocalLibraryId { get; set; } = string.Empty;
 
+    /// <summary>Legacy single remote library (before 1.0.3); migrated into <see cref="RemoteLibraryIds"/>.</summary>
     public string RemoteLibraryId { get; set; } = string.Empty;
 
     public string LocalName { get; set; } = string.Empty;

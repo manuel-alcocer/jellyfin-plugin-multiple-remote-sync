@@ -32,7 +32,10 @@ The plugin page appears in the dashboard side menu as **Multiple Remote Sync**.
 1. **Credentials**: add one per remote server / user (name, URL, username, password). The login
    is tested when saving. The remote user needs the *Allow media downloading* permission.
 2. **New synchronization**:
-   1. credential, local library and remote library (same type),
+   1. credential, type (movies or music) and one or more local and remote libraries of that type.
+      All local libraries are compared as a whole against all remote ones: an item in any local
+      library counts as present, and an item found in several remote libraries is offered once
+      (the best copy),
    2. destination: the library itself (missing items are downloaded into it and differing items
       replace the local file) or another folder (everything goes there, the library is untouched),
    3. schedules: automatic comparison (days + time) and download window (days + from/to; it may

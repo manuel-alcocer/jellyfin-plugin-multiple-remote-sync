@@ -93,7 +93,8 @@ public sealed class SyncService : IHostedService, IDisposable
         ResetSchedule(id);
 
         // Libraries changed: the stored result belongs to other libraries.
-        if (existing.LocalLibraryId != updated.LocalLibraryId || existing.RemoteLibraryId != updated.RemoteLibraryId
+        if (!existing.LocalLibraryIds.SequenceEqual(updated.LocalLibraryIds)
+            || !existing.RemoteLibraryIds.SequenceEqual(updated.RemoteLibraryIds)
             || existing.RemoteServerId != updated.RemoteServerId)
         {
             DeleteResult(id);
@@ -133,18 +134,42 @@ public sealed class SyncService : IHostedService, IDisposable
     /// </summary>
     private async Task<SyncDefinition> ValidateAsync(SyncDefinition request, SyncDefinition target, CancellationToken cancellationToken)
     {
-        var local = _localReader.GetLibrary(request.LocalLibraryId)
-            ?? throw new ArgumentException("Local library not found");
-        if (local.CollectionType is not ("movies" or "music"))
+        var localIds = (request.LocalLibraryIds.Count > 0 ? request.LocalLibraryIds : [request.LocalLibraryId])
+            .Where(i => !string.IsNullOrWhiteSpace(i)).Distinct().ToList();
+        var remoteIds = (request.RemoteLibraryIds.Count > 0 ? request.RemoteLibraryIds : [request.RemoteLibraryId])
+            .Where(i => !string.IsNullOrWhiteSpace(i)).Distinct().ToList();
+        if (localIds.Count == 0)
+        {
+            throw new ArgumentException("Select at least one local library");
+        }
+
+        if (remoteIds.Count == 0)
+        {
+            throw new ArgumentException("Select at least one remote library");
+        }
+
+        var locals = localIds
+            .Select(id => _localReader.GetLibrary(id) ?? throw new ArgumentException($"Local library not found: {id}"))
+            .OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var collectionType = locals[0].CollectionType;
+        if (collectionType is not ("movies" or "music"))
         {
             throw new ArgumentException("Only movies and music libraries are supported");
         }
 
+        if (locals.Any(l => l.CollectionType != collectionType))
+        {
+            throw new ArgumentException("All local libraries must be of the same type");
+        }
+
         var server = RemoteJellyfinClient.GetServer(request.RemoteServerId);
         var remoteLibraries = await _remoteClient.GetLibrariesAsync(server, cancellationToken).ConfigureAwait(false);
-        var remote = remoteLibraries.FirstOrDefault(l => l.Id == request.RemoteLibraryId)
-            ?? throw new ArgumentException("Remote library not found");
-        if (!string.Equals(remote.CollectionType, local.CollectionType, StringComparison.OrdinalIgnoreCase))
+        var remotes = remoteIds
+            .Select(id => remoteLibraries.FirstOrDefault(l => l.Id == id) ?? throw new ArgumentException($"Remote library not found: {id}"))
+            .OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (remotes.Any(r => !string.Equals(r.CollectionType, collectionType, StringComparison.OrdinalIgnoreCase)))
         {
             throw new ArgumentException("Local and remote libraries must be of the same type");
         }
@@ -152,10 +177,11 @@ public sealed class SyncService : IHostedService, IDisposable
         var destination = request.DestinationPath?.Trim() ?? string.Empty;
         if (request.DestinationType == DestinationType.Library)
         {
-            if (!local.Locations.Contains(destination, StringComparer.Ordinal))
+            var folders = locals.SelectMany(l => l.Locations).ToList();
+            if (!folders.Contains(destination, StringComparer.Ordinal))
             {
-                destination = local.Locations.FirstOrDefault()
-                    ?? throw new ArgumentException("The local library has no folders");
+                destination = folders.FirstOrDefault()
+                    ?? throw new ArgumentException("The local libraries have no folders");
             }
         }
         else
@@ -183,11 +209,11 @@ public sealed class SyncService : IHostedService, IDisposable
         {
             Id = target.Id,
             RemoteServerId = server.Id,
-            LocalLibraryId = local.Id,
-            RemoteLibraryId = remote.Id,
-            LocalName = local.Name,
-            RemoteName = remote.Name,
-            CollectionType = local.CollectionType,
+            LocalLibraryIds = locals.Select(l => l.Id).ToList(),
+            RemoteLibraryIds = remotes.Select(r => r.Id).ToList(),
+            LocalName = string.Join(" + ", locals.Select(l => l.Name)),
+            RemoteName = string.Join(" + ", remotes.Select(r => r.Name)),
+            CollectionType = collectionType,
             DestinationType = request.DestinationType,
             DestinationPath = destination,
             CompareEnabled = request.CompareEnabled,
@@ -208,7 +234,7 @@ public sealed class SyncService : IHostedService, IDisposable
             },
             AutoQueue = request.AutoQueue
         };
-        sync.Name = string.IsNullOrWhiteSpace(request.Name) ? $"{local.Name} ↔ {remote.Name}" : request.Name.Trim();
+        sync.Name = string.IsNullOrWhiteSpace(request.Name) ? $"{sync.LocalName} ↔ {sync.RemoteName}" : request.Name.Trim();
 
         var signature = Signature(sync);
         var duplicate = PluginInstance.Configuration.Syncs
@@ -232,8 +258,8 @@ public sealed class SyncService : IHostedService, IDisposable
     private static string Signature(SyncDefinition s) => JsonSerializer.Serialize(new
     {
         s.RemoteServerId,
-        s.LocalLibraryId,
-        s.RemoteLibraryId,
+        s.LocalLibraryIds,
+        s.RemoteLibraryIds,
         s.DestinationType,
         s.DestinationPath,
         s.CompareEnabled,
@@ -428,7 +454,7 @@ public sealed class SyncService : IHostedService, IDisposable
         {
             _logger.LogInformation("Comparing sync {Name}", sync.Name);
             var result = await _comparer.CompareAsync(
-                new CompareRequest { RemoteServerId = sync.RemoteServerId, LocalLibraryId = sync.LocalLibraryId, RemoteLibraryId = sync.RemoteLibraryId },
+                new CompareRequest { RemoteServerId = sync.RemoteServerId, LocalLibraryIds = sync.LocalLibraryIds, RemoteLibraryIds = sync.RemoteLibraryIds },
                 cancellationToken).ConfigureAwait(false);
 
             StoreResult(sync.Id, result);
