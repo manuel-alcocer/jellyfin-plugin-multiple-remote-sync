@@ -57,12 +57,20 @@ Output: `dist/MultipleRemoteSync_<version>/` (folder to copy into `plugins/`) an
 
 ### Releasing
 
-```sh
-VERSION=1.0.1.0 ./build.sh
-scripts/add-release-to-manifest.py 1.0.1.0 "What changed"
-gh release create v1.0.1.0 dist/multiple-remote-sync_1.0.1.0.zip --title v1.0.1.0 --notes "What changed"
-git commit -am "Release 1.0.1.0" && git push
-```
+Releases are automatic. On every push to `main`, the [Release workflow](.github/workflows/release.yml)
+runs [semantic-release](https://semantic-release.gitbook.io/), which reads the
+[Conventional Commits](https://www.conventionalcommits.org/) since the last tag:
+
+| Commit message | Release |
+|---|---|
+| `fix: ...` | patch (1.1.0 → 1.1.1) |
+| `feat: ...` | minor (1.1.0 → 1.2.0) |
+| `feat!: ...` or a `BREAKING CHANGE:` footer | major (1.1.0 → 2.0.0) |
+| `docs:`, `ci:`, `chore:`, `refactor:`, `test:` ... | no release |
+
+When there is something to release it builds the plugin as version `X.Y.Z.0`, creates the GitHub
+release `vX.Y.Z` with the zip and its notes, and commits the updated `manifest.json` so Jellyfin
+offers the update. Pull requests only run the build.
 
 ## License
 

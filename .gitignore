@@ -7,3 +7,4 @@ dist/
 /.claude/
 /docker-compose.yml
 /jellyfin-cinema.css
+node_modules/
