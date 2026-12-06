@@ -2,8 +2,8 @@
   {
     "guid": "6f1c2a4e-8b7d-4e5f-9a3b-2c1d0e9f8a71",
     "name": "Multiple Remote Sync",
-    "description": "Compare libraries with other Jellyfin servers and download or replace media from them.",
-    "overview": "Compare and sync movies and music libraries with remote Jellyfin servers",
+    "description": "Keep your own Jellyfin servers in sync: compare movies and music libraries with another server and download or replace media from it. UI in English and Spanish.",
+    "overview": "Sync movies and music between your own Jellyfin servers",
     "owner": "manuel-alcocer",
     "category": "General",
     "versions": [

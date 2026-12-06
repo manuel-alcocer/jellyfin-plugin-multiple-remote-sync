@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <title>Multiple Remote Sync</title>
@@ -118,32 +118,32 @@
 
             <!-- ============ Credentials ============ -->
             <div class="rc-section">
-                <h2 class="sectionTitle">Credenciales de servidores remotos</h2>
+                <h2 class="sectionTitle" data-i18n="credTitle"></h2>
                 <div class="rc-actions">
-                    <button type="button" id="rcNewServer" class="rc-btn primary">+ Nueva credencial</button>
+                    <button type="button" id="rcNewServer" class="rc-btn primary" data-i18n="credNew"></button>
                 </div>
                 <div id="rcServerForm" class="rc-panel rc-hidden">
-                    <h3 id="rcServerFormTitle" style="margin-top:0">Nueva credencial</h3>
+                    <h3 id="rcServerFormTitle" style="margin-top:0"></h3>
                     <div class="rc-grid">
-                        <label class="rc-field"><span>Nombre</span>
-                            <input class="rc-input" type="text" id="svName" placeholder="Opcional (p. ej. Casa de Ana)" /></label>
-                        <label class="rc-field"><span>URL del servidor</span>
-                            <input class="rc-input" type="text" id="svUrl" placeholder="https://jellyfin.ejemplo.com" /></label>
-                        <label class="rc-field"><span>Usuario</span>
+                        <label class="rc-field"><span data-i18n="name"></span>
+                            <input class="rc-input" type="text" id="svName" data-i18n-placeholder="credNamePh" /></label>
+                        <label class="rc-field"><span data-i18n="serverUrl"></span>
+                            <input class="rc-input" type="text" id="svUrl" data-i18n-placeholder="serverUrlPh" /></label>
+                        <label class="rc-field"><span data-i18n="username"></span>
                             <input class="rc-input" type="text" id="svUser" autocomplete="off" /></label>
-                        <label class="rc-field"><span>Contraseña</span>
+                        <label class="rc-field"><span data-i18n="password"></span>
                             <input class="rc-input" type="password" id="svPassword" autocomplete="new-password" /></label>
                     </div>
                     <div class="rc-actions">
-                        <button type="button" id="svSave" class="rc-btn primary">Probar y guardar</button>
-                        <button type="button" id="svCancel" class="rc-btn">Cancelar</button>
+                        <button type="button" id="svSave" class="rc-btn primary" data-i18n="testAndSave"></button>
+                        <button type="button" id="svCancel" class="rc-btn" data-i18n="cancel"></button>
                         <span id="svStatus" class="rc-status"></span>
                     </div>
                 </div>
                 <div id="rcServerStatus" class="rc-status"></div>
                 <div class="rc-table-wrap">
                     <table>
-                        <thead><tr><th>Nombre</th><th>Servidor</th><th>Usuario</th><th>Estado</th><th>Sincronizaciones</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="name"></th><th data-i18n="server"></th><th data-i18n="username"></th><th data-i18n="status"></th><th data-i18n="syncsTitle"></th><th></th></tr></thead>
                         <tbody id="rcServerRows"></tbody>
                     </table>
                 </div>
@@ -151,57 +151,57 @@
 
             <!-- ============ Syncs ============ -->
             <div class="rc-section">
-                <h2 class="sectionTitle">Sincronizaciones</h2>
+                <h2 class="sectionTitle" data-i18n="syncsTitle"></h2>
                 <div class="rc-actions">
-                    <button type="button" id="rcNewSync" class="rc-btn primary">+ Nueva sincronización</button>
+                    <button type="button" id="rcNewSync" class="rc-btn primary" data-i18n="syncNew"></button>
                     <span id="rcServerTime" class="rc-muted"></span>
                 </div>
                 <div id="rcSyncStatus" class="rc-status"></div>
 
                 <!-- Editor -->
                 <div id="rcEditor" class="rc-panel rc-hidden">
-                    <h2 id="rcEditorTitle" style="margin-top:0">Nueva sincronización</h2>
+                    <h2 id="rcEditorTitle" style="margin-top:0"></h2>
 
                     <div class="rc-step">
-                        <h3><b>1</b>Credencial y bibliotecas a comparar</h3>
+                        <h3><b>1</b><span data-i18n="step1"></span></h3>
                         <div class="rc-grid">
-                            <label class="rc-field"><span>Credencial (servidor remoto)</span><select class="rc-input" id="edServer"></select></label>
-                            <label class="rc-field"><span>Tipo</span><select class="rc-input" id="edType">
-                                <option value="movies">Películas</option><option value="music">Música</option></select></label>
-                            <label class="rc-field"><span>Nombre (opcional)</span><input class="rc-input" type="text" id="edName" placeholder="Se genera automáticamente" /></label>
+                            <label class="rc-field"><span data-i18n="credentialRemote"></span><select class="rc-input" id="edServer"></select></label>
+                            <label class="rc-field"><span data-i18n="type"></span><select class="rc-input" id="edType">
+                                <option value="movies" data-i18n="movies"></option><option value="music" data-i18n="music"></option></select></label>
+                            <label class="rc-field"><span data-i18n="nameOptional"></span><input class="rc-input" type="text" id="edName" data-i18n-placeholder="nameAuto" /></label>
                         </div>
                         <div class="rc-grid rc-top" style="margin-top:.8em">
-                            <div class="rc-field"><span>Bibliotecas locales (una o varias)</span><div class="rc-libbox" id="edLocal"></div></div>
-                            <div class="rc-field"><span>Bibliotecas remotas (una o varias)</span><div class="rc-libbox" id="edRemote"></div></div>
+                            <div class="rc-field"><span data-i18n="localLibs"></span><div class="rc-libbox" id="edLocal"></div></div>
+                            <div class="rc-field"><span data-i18n="remoteLibs"></span><div class="rc-libbox" id="edRemote"></div></div>
                         </div>
-                        <div class="rc-muted" style="margin-top:.4em">Se juntan todas las locales y todas las remotas y se comparan entre sí: lo que tengas en cualquiera de las locales cuenta como «ya lo tengo», y si algo está en varias remotas se propone una sola vez (la mejor copia).</div>
+                        <div class="rc-muted" style="margin-top:.4em" data-i18n="libsHint"></div>
                     </div>
 
                     <div class="rc-step">
-                        <h3><b>2</b>Dónde descargar</h3>
+                        <h3><b>2</b><span data-i18n="step2"></span></h3>
                         <div class="rc-grid">
-                            <label class="rc-check" style="min-width:11em"><input type="radio" name="edDest" value="Library" id="edDestLibrary" checked /> En la biblioteca</label>
-                            <label class="rc-field"><span>Carpeta de la biblioteca</span><select class="rc-input" id="edLibFolder"></select></label>
+                            <label class="rc-check" style="min-width:11em"><input type="radio" name="edDest" value="Library" id="edDestLibrary" checked /> <span data-i18n="destLibrary"></span></label>
+                            <label class="rc-field"><span data-i18n="libFolder"></span><select class="rc-input" id="edLibFolder"></select></label>
                         </div>
                         <div class="rc-grid" style="margin-top:.5em">
-                            <label class="rc-check" style="min-width:11em"><input type="radio" name="edDest" value="Custom" id="edDestCustom" /> En otra carpeta</label>
-                            <div class="rc-field rc-picker-wrap"><span>Carpeta en el servidor (pulsa para elegir)</span><input class="rc-input" type="text" id="edCustomPath" placeholder="/media/descargas" autocomplete="off" />
+                            <label class="rc-check" style="min-width:11em"><input type="radio" name="edDest" value="Custom" id="edDestCustom" /> <span data-i18n="destCustom"></span></label>
+                            <div class="rc-field rc-picker-wrap"><span data-i18n="serverFolder"></span><input class="rc-input" type="text" id="edCustomPath" data-i18n-placeholder="customPathPh" autocomplete="off" />
                                 <div class="rc-picker rc-hidden" id="edPicker">
-                                    <div class="rc-muted" style="font-size:.85em;margin-bottom:.3em">Sugerencias</div>
+                                    <div class="rc-muted" style="font-size:.85em;margin-bottom:.3em" data-i18n="suggestions"></div>
                                     <div class="rc-picker-sugg" id="edPickerSugg"></div>
                                     <div class="rc-picker-head">
-                                        <button type="button" class="rc-btn small" id="edPickerUp" title="Subir">⬆</button>
+                                        <button type="button" class="rc-btn small" id="edPickerUp" data-i18n-title="up">⬆</button>
                                         <code id="edPickerPath">/</code>
                                     </div>
                                     <div class="rc-picker-list" id="edPickerList"></div>
                                     <div class="rc-picker-foot">
-                                        <input class="rc-input" type="text" id="edPickerNew" placeholder="Nueva carpeta aquí" />
-                                        <button type="button" class="rc-btn" id="edPickerCreate">Crear</button>
+                                        <input class="rc-input" type="text" id="edPickerNew" data-i18n-placeholder="newFolderPh" />
+                                        <button type="button" class="rc-btn" id="edPickerCreate" data-i18n="create"></button>
                                     </div>
                                     <div class="rc-picker-foot">
                                         <span class="rc-muted" id="edPickerMsg" style="flex:1"></span>
-                                        <button type="button" class="rc-btn" id="edPickerClose">Cerrar</button>
-                                        <button type="button" class="rc-btn primary" id="edPickerUse">Usar esta carpeta</button>
+                                        <button type="button" class="rc-btn" id="edPickerClose" data-i18n="close"></button>
+                                        <button type="button" class="rc-btn primary" id="edPickerUse" data-i18n="useFolder"></button>
                                     </div>
                                 </div>
                             </div>
@@ -210,35 +210,35 @@
                     </div>
 
                     <div class="rc-step">
-                        <h3><b>3</b>Horarios</h3>
-                        <div class="rc-sub">Comparación</div>
+                        <h3><b>3</b><span data-i18n="step3"></span></h3>
+                        <div class="rc-sub" data-i18n="comparison"></div>
                         <div class="rc-grid">
-                            <label class="rc-check"><input type="checkbox" id="edCompareEnabled" checked /> Comparar automáticamente</label>
+                            <label class="rc-check"><input type="checkbox" id="edCompareEnabled" checked /> <span data-i18n="compareAuto"></span></label>
                             <div class="rc-days" id="edCompareDays"></div>
-                            <label class="rc-field rc-narrow"><span>a las</span><input class="rc-input" type="time" id="edCompareTime" value="03:00" /></label>
+                            <label class="rc-field rc-narrow"><span data-i18n="at"></span><input class="rc-input" type="time" id="edCompareTime" value="03:00" /></label>
                         </div>
-                        <div class="rc-sub">Descargas</div>
+                        <div class="rc-sub" data-i18n="downloads"></div>
                         <div class="rc-grid">
                             <div class="rc-days" id="edDownloadDays"></div>
-                            <label class="rc-field rc-narrow"><span>desde</span><input class="rc-input" type="time" id="edDownloadStart" value="03:00" /></label>
-                            <label class="rc-field rc-narrow"><span>hasta</span><input class="rc-input" type="time" id="edDownloadEnd" value="06:00" /></label>
+                            <label class="rc-field rc-narrow"><span data-i18n="from"></span><input class="rc-input" type="time" id="edDownloadStart" value="03:00" /></label>
+                            <label class="rc-field rc-narrow"><span data-i18n="to"></span><input class="rc-input" type="time" id="edDownloadEnd" value="06:00" /></label>
                         </div>
                     </div>
 
                     <div class="rc-step">
-                        <h3><b>4</b>Tipo de diferencias</h3>
+                        <h3><b>4</b><span data-i18n="step4"></span></h3>
                         <div class="rc-grid" id="edStatuses"></div>
                     </div>
 
                     <div class="rc-step">
-                        <h3><b>5</b>Filtro</h3>
+                        <h3><b>5</b><span data-i18n="step5"></span></h3>
                         <div class="rc-grid">
-                            <label class="rc-field"><span>Texto (título, artista, álbum, archivo)</span><input class="rc-input" type="text" id="edText" /></label>
-                            <label class="rc-field rc-narrow"><span>Año desde</span><input class="rc-input" type="number" id="edYearFrom" style="width:7em" /></label>
-                            <label class="rc-field rc-narrow"><span>Año hasta</span><input class="rc-input" type="number" id="edYearTo" style="width:7em" /></label>
-                            <label class="rc-field rc-narrow" id="edMinHeightWrap"><span>Resolución mínima (remoto)</span>
+                            <label class="rc-field"><span data-i18n="filterText"></span><input class="rc-input" type="text" id="edText" /></label>
+                            <label class="rc-field rc-narrow"><span data-i18n="yearFrom"></span><input class="rc-input" type="number" id="edYearFrom" style="width:7em" /></label>
+                            <label class="rc-field rc-narrow"><span data-i18n="yearTo"></span><input class="rc-input" type="number" id="edYearTo" style="width:7em" /></label>
+                            <label class="rc-field rc-narrow" id="edMinHeightWrap"><span data-i18n="minResolution"></span>
                                 <select class="rc-input" id="edMinHeight">
-                                    <option value="">Cualquiera</option>
+                                    <option value="" data-i18n="any"></option>
                                     <option value="480">480p</option>
                                     <option value="720">720p</option>
                                     <option value="1080">1080p</option>
@@ -246,18 +246,18 @@
                                 </select></label>
                         </div>
                         <div class="rc-grid" style="margin-top:.4em">
-                            <label class="rc-check"><input type="checkbox" id="edOnlyBetter" /> En "Diferentes", solo si el remoto es mejor</label>
-                            <label class="rc-check" id="edLosslessWrap"><input type="checkbox" id="edLossless" /> Solo sin pérdida (FLAC, ALAC…)</label>
+                            <label class="rc-check"><input type="checkbox" id="edOnlyBetter" /> <span data-i18n="onlyBetter"></span></label>
+                            <label class="rc-check" id="edLosslessWrap"><input type="checkbox" id="edLossless" /> <span data-i18n="losslessOnly"></span></label>
                         </div>
                     </div>
 
                     <div class="rc-step">
-                        <h3><b>6</b>Aceptar</h3>
-                        <label class="rc-check"><input type="checkbox" id="edAutoQueue" /> Encolar automáticamente todo lo que cumpla tipo y filtro tras cada comparación</label>
-                        <div class="rc-muted">Si no, tú eliges en "Ver" qué marcar para descargar. Lo marcado se descarga en la franja de descargas.</div>
+                        <h3><b>6</b><span data-i18n="step6"></span></h3>
+                        <label class="rc-check"><input type="checkbox" id="edAutoQueue" /> <span data-i18n="autoQueue"></span></label>
+                        <div class="rc-muted" data-i18n="autoQueueHint"></div>
                         <div class="rc-actions">
-                            <button type="button" id="edSave" class="rc-btn primary">Guardar sincronización</button>
-                            <button type="button" id="edCancel" class="rc-btn">Cancelar</button>
+                            <button type="button" id="edSave" class="rc-btn primary" data-i18n="saveSync"></button>
+                            <button type="button" id="edCancel" class="rc-btn" data-i18n="cancel"></button>
                             <span id="edStatus" class="rc-status"></span>
                         </div>
                     </div>
@@ -269,27 +269,27 @@
                 <div id="rcView" class="rc-panel rc-hidden">
                     <div class="rc-actions" style="margin-top:0">
                         <h2 id="rcViewTitle" style="margin:0;flex:1"></h2>
-                        <button type="button" id="rcViewClose" class="rc-btn">Cerrar</button>
+                        <button type="button" id="rcViewClose" class="rc-btn" data-i18n="close"></button>
                     </div>
                     <div id="rcViewInfo" class="rc-muted"></div>
                     <div class="rc-modes rc-hidden" id="rcModes"></div>
                     <div class="rc-tabs" id="rcTabs"></div>
                     <div class="rc-letters" id="rcLetters"></div>
                     <div class="rc-grid">
-                        <label class="rc-field"><span>Buscar en la lista</span><input class="rc-input" type="search" id="rcSearch" /></label>
-                        <button type="button" id="rcEnqueue" class="rc-btn primary">Marcar para descargar</button>
+                        <label class="rc-field"><span data-i18n="searchList"></span><input class="rc-input" type="search" id="rcSearch" /></label>
+                        <button type="button" id="rcEnqueue" class="rc-btn primary"></button>
                     </div>
                     <div id="rcViewStatus" class="rc-status"></div>
                     <div class="rc-table-wrap">
                         <table>
                             <thead>
                             <tr>
-                                <th><input type="checkbox" id="rcSelectAll" title="Seleccionar todo lo de esta página" /></th>
-                                <th>Título</th>
-                                <th>Local</th>
-                                <th>Remoto</th>
-                                <th>Diferencias</th>
-                                <th>Estado</th>
+                                <th><input type="checkbox" id="rcSelectAll" data-i18n-title="selectPage" /></th>
+                                <th data-i18n="colTitle"></th>
+                                <th data-i18n="colLocal"></th>
+                                <th data-i18n="colRemote"></th>
+                                <th data-i18n="colDiffs"></th>
+                                <th data-i18n="status"></th>
                             </tr>
                             </thead>
                             <tbody id="rcRows"></tbody>
@@ -304,29 +304,29 @@
 
             <!-- ============ Queue ============ -->
             <div class="rc-section">
-                <h2 class="sectionTitle">Cola de transferencias</h2>
+                <h2 class="sectionTitle" data-i18n="queueTitle"></h2>
                 <div class="rc-actions">
-                    <button type="button" id="rcPause" class="rc-btn">Pausar</button>
-                    <button type="button" id="rcRunAll" class="rc-btn">Ejecutar toda la cola ahora</button>
-                    <button type="button" id="rcClear" class="rc-btn">Limpiar terminados</button>
+                    <button type="button" id="rcPause" class="rc-btn" data-i18n="pause"></button>
+                    <button type="button" id="rcRunAll" class="rc-btn" data-i18n="runAll"></button>
+                    <button type="button" id="rcClear" class="rc-btn" data-i18n="clearFinished"></button>
                     <span id="rcQueueSummary" class="rc-muted"></span>
                 </div>
                 <div class="rc-table-wrap">
                     <table>
                         <thead>
-                        <tr><th>Elemento</th><th>Sincronización</th><th>Acción</th><th>Estado</th><th>Progreso</th><th>Destino</th><th></th></tr>
+                        <tr><th data-i18n="colItem"></th><th data-i18n="colSync"></th><th data-i18n="colAction"></th><th data-i18n="status"></th><th data-i18n="colProgress"></th><th data-i18n="colDestination"></th><th></th></tr>
                         </thead>
                         <tbody id="rcQueueRows"></tbody>
                     </table>
                 </div>
                 <div style="margin-top:1em">
-                    <label class="rc-check"><input type="checkbox" id="rcKeepBackup" /> Al reemplazar, conservar el archivo antiguo como <code>.bak</code></label>
+                    <label class="rc-check"><input type="checkbox" id="rcKeepBackup" /> <span data-i18n-html="keepBackup"></span></label>
                 </div>
                 <div>
-                    <label class="rc-check"><input type="checkbox" id="rcScanAfter" /> Escanear las bibliotecas cuando la cola termine</label>
+                    <label class="rc-check"><input type="checkbox" id="rcScanAfter" /> <span data-i18n="scanAfter"></span></label>
                 </div>
                 <div style="margin-top:1em">
-                    <div class="rc-muted">Carpetas alternativas que se tienen en cuenta al comparar (lo que haya en ellas no cuenta como "falta"):</div>
+                    <div class="rc-muted" data-i18n="altPathsIntro"></div>
                     <div id="rcAltPaths"></div>
                 </div>
             </div>
@@ -340,22 +340,214 @@
             const PAGE_SIZE = 100;
             const LETTERS = ['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
 
-            const STATUS_INFO = {
-                OnlyRemote: { label: 'Solo en remoto', hint: 'no lo tienes' },
-                Different: { label: 'Diferentes', hint: 'lo tienes, pero distinto' },
-                InAlternatePath: { label: 'En carpeta alternativa', hint: 'ya descargado fuera de la biblioteca' },
-                Same: { label: 'Iguales', hint: 'idénticos' },
-                OnlyLocal: { label: 'Solo en local', hint: 'solo consulta' }
+            // ------------------------------------------------------------ i18n
+            // UI language follows the Jellyfin display language (html lang), falling back to the browser.
+            const LOCALE = document.documentElement.getAttribute('lang') || navigator.language || 'en';
+            const LANG = LOCALE.toLowerCase().startsWith('es') ? 'es' : 'en';
+
+            const I18N = {
+                en: {
+                    credTitle: 'Remote server credentials', credNew: '+ New credential', credNewTitle: 'New credential',
+                    name: 'Name', credNamePh: 'Optional (e.g. Holiday home)', serverUrl: 'Server URL', serverUrlPh: 'https://jellyfin.example.com',
+                    username: 'Username', password: 'Password', testAndSave: 'Test and save', cancel: 'Cancel', server: 'Server', status: 'Status',
+                    syncsTitle: 'Synchronizations', syncNew: '+ New synchronization', syncNewTitle: 'New synchronization',
+                    step1: 'Credential and libraries to compare', credentialRemote: 'Credential (remote server)', type: 'Type',
+                    movies: 'Movies', music: 'Music', nameOptional: 'Name (optional)', nameAuto: 'Generated automatically',
+                    localLibs: 'Local libraries (one or more)', remoteLibs: 'Remote libraries (one or more)',
+                    libsHint: 'All local and all remote libraries are merged and compared with each other: anything in any local library counts as "already have it", and an item found in several remote libraries is offered once (the best copy).',
+                    step2: 'Where to download', destLibrary: 'Into the library', libFolder: 'Library folder', destCustom: 'Into another folder',
+                    serverFolder: 'Folder on the server (click to choose)', customPathPh: '/media/downloads', suggestions: 'Suggestions', up: 'Up',
+                    newFolderPh: 'New folder here', create: 'Create', close: 'Close', useFolder: 'Use this folder',
+                    step3: 'Schedules', comparison: 'Comparison', compareAuto: 'Compare automatically', at: 'at', downloads: 'Downloads', from: 'from', to: 'to',
+                    step4: 'Kinds of differences', step5: 'Filter', filterText: 'Text (title, artist, album, file)', yearFrom: 'Year from', yearTo: 'Year to',
+                    minResolution: 'Minimum resolution (remote)', any: 'Any', onlyBetter: 'In "Different", only if the remote is better',
+                    losslessOnly: 'Lossless only (FLAC, ALAC…)', step6: 'Accept',
+                    autoQueue: 'Automatically queue everything matching the kinds and filter after each comparison',
+                    autoQueueHint: 'Otherwise you choose in "View" what to mark for download. Marked items are downloaded inside the download window.',
+                    saveSync: 'Save synchronization', searchList: 'Search the list', selectPage: 'Select everything on this page',
+                    colTitle: 'Title', colLocal: 'Local', colRemote: 'Remote', colDiffs: 'Differences',
+                    queueTitle: 'Transfer queue', pause: 'Pause', resume: 'Resume', runAll: 'Run the whole queue now', clearFinished: 'Clear finished',
+                    colItem: 'Item', colSync: 'Synchronization', colAction: 'Action', colProgress: 'Progress', colDestination: 'Destination',
+                    keepBackup: 'When replacing, keep the old file as <code>.bak</code>', scanAfter: 'Scan libraries when the queue finishes',
+                    altPathsIntro: 'Alternate folders taken into account when comparing (what is in them does not count as "missing"):',
+
+                    stOnlyRemote: 'Only remote', hintOnlyRemote: "you don't have it", stDifferent: 'Different', hintDifferent: 'you have it, but different',
+                    stInAlternatePath: 'In alternate folder', hintInAlternatePath: 'already downloaded outside the library',
+                    stSame: 'Same', hintSame: 'identical', stOnlyLocal: 'Only local', hintOnlyLocal: 'informational',
+                    actDownload: 'Download', actReplace: 'Replace',
+                    qQueued: 'Queued', qRunning: 'Downloading', qCompleted: 'Completed', qFailed: 'Failed', qCancelled: 'Cancelled',
+                    daysShort: 'M,T,W,T,F,S,S', daysLong: 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday',
+                    noDays: 'no days', everyDay: 'every day',
+                    openLocal: 'Open on this server', openRemote: 'Open on the remote server', linkLocal: '↗ Local', linkRemote: '↗ Remote',
+                    loggedIn: 'Logged in', notLoggedIn: 'Not logged in', test: 'Test', edit: 'Edit', del: 'Delete',
+                    inUse: 'Used by a synchronization', confirmDelete: 'Sure? Click again',
+                    noCreds: 'No credentials yet. Create one with "+ New credential".', editTitle: 'Edit: {0}', unchanged: '(unchanged)',
+                    testingLogin: 'Testing login…', credSaved: 'Credential "{0}" saved', serverSuffix: ' (server {0})',
+                    testing: 'Testing "{0}"…', loginOk: '"{0}": login OK', credDeleted: 'Credential "{0}" deleted',
+                    removeAlt: 'Stop taking it into account', noAlt: 'None (added when you create synchronizations with the "another folder" destination)',
+                    needCredFirst: 'Create a remote server credential first', loadingLibs: 'Loading libraries…',
+                    remoteLibsError: 'Could not load the remote libraries: {0}', noLocalOfType: 'No local libraries of this type',
+                    noRemoteOfType: 'No remote libraries of this type', tickLocal: '(tick a local library)',
+                    hintCustom: 'Everything is downloaded into that folder (Movie (Year)/ or Artist/Album/). The library is not touched.',
+                    hintLibrary: 'Missing items are downloaded into the library; "Different" or "Same" items replace your local file.',
+                    loading: 'Loading…', noSubfolders: 'No subfolders', notWritable: '⚠ Jellyfin cannot write to this folder.',
+                    errTickLibs: 'Tick at least one local and one remote library', errAbsPath: 'Enter an absolute path (e.g. /media/downloads)',
+                    errKinds: 'Choose at least one kind of difference', saving: 'Saving…', syncSaved: 'Synchronization "{0}" saved',
+                    firstCompare: '. Comparing for the first time…',
+                    fText: 'text "{0}"', fYears: 'years {0}–{1}', fBetter: 'remote better', fLossless: 'lossless', noFilter: 'no filter',
+                    credNotFound: 'credential not found', serverTime: 'Server time: {0} (schedules use this time)',
+                    comparing: 'Comparing…', itemsWord: 'items', autoQueued: '{0} queued automatically', notCompared: 'Not compared yet',
+                    destCustomLabel: 'Another folder', destLibraryLabel: 'Library', compareAt: '{0} at {1}', next: 'next: {0}', manualOnly: 'manual only',
+                    downloadWindow: '{0} from {1} to {2}', windowOpen: '● window open',
+                    dtCredential: 'Credential', dtDestination: 'Destination', dtComparison: 'Comparison', dtDownloads: 'Downloads', dtKinds: 'Kinds',
+                    dtFilter: 'Filter', dtLast: 'Last comparison', dtQueued: 'Queued', autoQueueOn: 'auto queue', downloading: 'downloading',
+                    compareNow: 'Compare now', downloadNow: 'Download now', downloadNowTitle: 'Download the queued items now, without waiting for the window',
+                    view: 'View', noSyncs: 'No synchronizations yet. Press "+ New synchronization".', syncDeleted: 'Synchronization "{0}" deleted',
+                    viewTitle: 'View: {0}', unknownArtist: 'Unknown artist', unknownAlbum: 'Unknown album',
+                    modeAlbums: 'Albums', modeArtists: 'Artists', modeSongs: 'Songs', all: 'All',
+                    viewInfo: 'Result of the last comparison with this synchronization\'s kinds and filter. What you mark will be downloaded {0} from {1} to {2} ({3}), or when you press "Download now".',
+                    intoPath: 'into {0}', intoLibrary: 'into the library', viewBy: 'View by:', nothingHere: 'Nothing in this tab',
+                    nAlbums: 'albums', nArtists: 'artists', nSongs: 'songs', nItems: 'items',
+                    showing: 'Showing {0}–{1} of {2} {3}', letterSuffix: ' (letter {0})', remoteBetter: 'Remote better', copyAt: 'Copy at: {0}',
+                    songsAbbrOne: '1 song', songsAbbr: '{0} songs', withBetter: '{0} with remote better', inAlt: '{0} in alternate folder', markN: 'Mark {0} songs',
+                    collapse: 'Collapse', expand: 'Expand', songOne: '1 song', songMany: '{0} songs', albumOne: '1 album', albumMany: '{0} albums',
+                    markForDownload: 'Mark for download', adding: 'Adding {0} items to the queue…', marked: '{0} items marked for download',
+                    errorsN: '{0} errors: {1}', pausedPrefix: 'Paused · ', inQueue: '{0} queued', waitingN: ' ({0} waiting for their window)',
+                    downloadingX: ' · downloading: {0}', moveUp: 'Move up', moveDown: 'Move down', runNow: 'Run now',
+                    runNowTitle: 'Run as soon as the current transfer finishes, ignoring the window', retry: 'Retry', remove: 'Remove',
+                    deletedSync: '(deleted)', manual: 'manual', waitingWindow: 'Waiting for window', forced: 'forced', queueEmpty: 'The queue is empty'
+                },
+                es: {
+                    credTitle: 'Credenciales de servidores remotos', credNew: '+ Nueva credencial', credNewTitle: 'Nueva credencial',
+                    name: 'Nombre', credNamePh: 'Opcional (p. ej. Casa de la playa)', serverUrl: 'URL del servidor', serverUrlPh: 'https://jellyfin.ejemplo.com',
+                    username: 'Usuario', password: 'Contraseña', testAndSave: 'Probar y guardar', cancel: 'Cancelar', server: 'Servidor', status: 'Estado',
+                    syncsTitle: 'Sincronizaciones', syncNew: '+ Nueva sincronización', syncNewTitle: 'Nueva sincronización',
+                    step1: 'Credencial y bibliotecas a comparar', credentialRemote: 'Credencial (servidor remoto)', type: 'Tipo',
+                    movies: 'Películas', music: 'Música', nameOptional: 'Nombre (opcional)', nameAuto: 'Se genera automáticamente',
+                    localLibs: 'Bibliotecas locales (una o varias)', remoteLibs: 'Bibliotecas remotas (una o varias)',
+                    libsHint: 'Se juntan todas las locales y todas las remotas y se comparan entre sí: lo que tengas en cualquiera de las locales cuenta como «ya lo tengo», y si algo está en varias remotas se propone una sola vez (la mejor copia).',
+                    step2: 'Dónde descargar', destLibrary: 'En la biblioteca', libFolder: 'Carpeta de la biblioteca', destCustom: 'En otra carpeta',
+                    serverFolder: 'Carpeta en el servidor (pulsa para elegir)', customPathPh: '/media/descargas', suggestions: 'Sugerencias', up: 'Subir',
+                    newFolderPh: 'Nueva carpeta aquí', create: 'Crear', close: 'Cerrar', useFolder: 'Usar esta carpeta',
+                    step3: 'Horarios', comparison: 'Comparación', compareAuto: 'Comparar automáticamente', at: 'a las', downloads: 'Descargas', from: 'desde', to: 'hasta',
+                    step4: 'Tipo de diferencias', step5: 'Filtro', filterText: 'Texto (título, artista, álbum, archivo)', yearFrom: 'Año desde', yearTo: 'Año hasta',
+                    minResolution: 'Resolución mínima (remoto)', any: 'Cualquiera', onlyBetter: 'En «Diferentes», solo si el remoto es mejor',
+                    losslessOnly: 'Solo sin pérdida (FLAC, ALAC…)', step6: 'Aceptar',
+                    autoQueue: 'Encolar automáticamente todo lo que cumpla tipo y filtro tras cada comparación',
+                    autoQueueHint: 'Si no, tú eliges en «Ver» qué marcar para descargar. Lo marcado se descarga en la franja de descargas.',
+                    saveSync: 'Guardar sincronización', searchList: 'Buscar en la lista', selectPage: 'Seleccionar todo lo de esta página',
+                    colTitle: 'Título', colLocal: 'Local', colRemote: 'Remoto', colDiffs: 'Diferencias',
+                    queueTitle: 'Cola de transferencias', pause: 'Pausar', resume: 'Reanudar', runAll: 'Ejecutar toda la cola ahora', clearFinished: 'Limpiar terminados',
+                    colItem: 'Elemento', colSync: 'Sincronización', colAction: 'Acción', colProgress: 'Progreso', colDestination: 'Destino',
+                    keepBackup: 'Al reemplazar, conservar el archivo antiguo como <code>.bak</code>', scanAfter: 'Escanear las bibliotecas cuando la cola termine',
+                    altPathsIntro: 'Carpetas alternativas que se tienen en cuenta al comparar (lo que haya en ellas no cuenta como «falta»):',
+
+                    stOnlyRemote: 'Solo en remoto', hintOnlyRemote: 'no lo tienes', stDifferent: 'Diferentes', hintDifferent: 'lo tienes, pero distinto',
+                    stInAlternatePath: 'En carpeta alternativa', hintInAlternatePath: 'ya descargado fuera de la biblioteca',
+                    stSame: 'Iguales', hintSame: 'idénticos', stOnlyLocal: 'Solo en local', hintOnlyLocal: 'solo consulta',
+                    actDownload: 'Descargar', actReplace: 'Reemplazar',
+                    qQueued: 'En cola', qRunning: 'Descargando', qCompleted: 'Completado', qFailed: 'Error', qCancelled: 'Cancelado',
+                    daysShort: 'L,M,X,J,V,S,D', daysLong: 'Lunes,Martes,Miércoles,Jueves,Viernes,Sábado,Domingo',
+                    noDays: 'ningún día', everyDay: 'todos los días',
+                    openLocal: 'Abrir en este servidor', openRemote: 'Abrir en el servidor remoto', linkLocal: '↗ Local', linkRemote: '↗ Remoto',
+                    loggedIn: 'Sesión iniciada', notLoggedIn: 'Sin sesión', test: 'Probar', edit: 'Editar', del: 'Eliminar',
+                    inUse: 'Está en uso por alguna sincronización', confirmDelete: '¿Seguro? Pulsa otra vez',
+                    noCreds: 'No hay credenciales. Crea una con «+ Nueva credencial».', editTitle: 'Editar: {0}', unchanged: '(sin cambios)',
+                    testingLogin: 'Probando inicio de sesión…', credSaved: 'Credencial «{0}» guardada', serverSuffix: ' (servidor {0})',
+                    testing: 'Probando «{0}»…', loginOk: '«{0}»: inicio de sesión correcto', credDeleted: 'Credencial «{0}» eliminada',
+                    removeAlt: 'Dejar de tener en cuenta', noAlt: 'Ninguna (se añaden al crear sincronizaciones con destino «otra carpeta»)',
+                    needCredFirst: 'Crea primero una credencial de servidor remoto', loadingLibs: 'Cargando bibliotecas…',
+                    remoteLibsError: 'No se pudieron cargar las bibliotecas remotas: {0}', noLocalOfType: 'No hay bibliotecas locales de este tipo',
+                    noRemoteOfType: 'No hay bibliotecas remotas de este tipo', tickLocal: '(marca una biblioteca local)',
+                    hintCustom: 'Todo se descarga en esa carpeta (Película (Año)/ o Artista/Álbum/). La biblioteca no se toca.',
+                    hintLibrary: 'Lo que falte se descarga en la biblioteca; lo «Diferente» o «Igual» reemplaza tu archivo local.',
+                    loading: 'Cargando…', noSubfolders: 'Sin subcarpetas', notWritable: '⚠ Jellyfin no puede escribir en esta carpeta.',
+                    errTickLibs: 'Marca al menos una biblioteca local y una remota', errAbsPath: 'Escribe una ruta absoluta (por ejemplo /media/descargas)',
+                    errKinds: 'Elige al menos un tipo de diferencia', saving: 'Guardando…', syncSaved: 'Sincronización «{0}» guardada',
+                    firstCompare: '. Comparando por primera vez…',
+                    fText: 'texto «{0}»', fYears: 'años {0}–{1}', fBetter: 'remoto mejor', fLossless: 'sin pérdida', noFilter: 'sin filtro',
+                    credNotFound: 'credencial no encontrada', serverTime: 'Hora del servidor: {0} (los horarios usan esta hora)',
+                    comparing: 'Comparando…', itemsWord: 'elementos', autoQueued: '{0} encolados automáticamente', notCompared: 'Aún no comparada',
+                    destCustomLabel: 'Otra carpeta', destLibraryLabel: 'Biblioteca', compareAt: '{0} a las {1}', next: 'próxima: {0}', manualOnly: 'solo manual',
+                    downloadWindow: '{0} de {1} a {2}', windowOpen: '● franja abierta',
+                    dtCredential: 'Credencial', dtDestination: 'Destino', dtComparison: 'Comparación', dtDownloads: 'Descargas', dtKinds: 'Tipos',
+                    dtFilter: 'Filtro', dtLast: 'Última comparación', dtQueued: 'En cola', autoQueueOn: 'encolado automático', downloading: 'descargando',
+                    compareNow: 'Comparar ahora', downloadNow: 'Descargar ahora', downloadNowTitle: 'Descargar ya lo encolado, sin esperar a la franja',
+                    view: 'Ver', noSyncs: 'No hay sincronizaciones. Pulsa «+ Nueva sincronización».', syncDeleted: 'Sincronización «{0}» eliminada',
+                    viewTitle: 'Ver: {0}', unknownArtist: 'Artista desconocido', unknownAlbum: 'Álbum desconocido',
+                    modeAlbums: 'Álbumes', modeArtists: 'Artistas', modeSongs: 'Canciones', all: 'Todo',
+                    viewInfo: 'Resultado de la última comparación con el tipo y filtro de esta sincronización. Lo que marques se descargará {0} de {1} a {2} ({3}), o al pulsar «Descargar ahora».',
+                    intoPath: 'en {0}', intoLibrary: 'en la biblioteca', viewBy: 'Ver por:', nothingHere: 'Nada en esta pestaña',
+                    nAlbums: 'álbumes', nArtists: 'artistas', nSongs: 'canciones', nItems: 'elementos',
+                    showing: 'Mostrando {0}–{1} de {2} {3}', letterSuffix: ' (letra {0})', remoteBetter: 'Remoto mejor', copyAt: 'Copia en: {0}',
+                    songsAbbrOne: '1 canc.', songsAbbr: '{0} canc.', withBetter: '{0} con remoto mejor', inAlt: '{0} en carpeta alternativa', markN: 'Marcar {0} canciones',
+                    collapse: 'Plegar', expand: 'Desplegar', songOne: '1 canción', songMany: '{0} canciones', albumOne: '1 álbum', albumMany: '{0} álbumes',
+                    markForDownload: 'Marcar para descargar', adding: 'Añadiendo {0} elementos a la cola…', marked: '{0} elementos marcados para descargar',
+                    errorsN: '{0} errores: {1}', pausedPrefix: 'En pausa · ', inQueue: '{0} en cola', waitingN: ' ({0} esperando su franja)',
+                    downloadingX: ' · descargando: {0}', moveUp: 'Subir', moveDown: 'Bajar', runNow: 'Ejecutar ahora',
+                    runNowTitle: 'Ejecutar en cuanto termine la transferencia actual, ignorando la franja', retry: 'Reintentar', remove: 'Quitar',
+                    deletedSync: '(eliminada)', manual: 'manual', waitingWindow: 'Esperando franja', forced: 'forzado', queueEmpty: 'La cola está vacía'
+                }
             };
-            const STATUS_ORDER = ['OnlyRemote', 'Different', 'InAlternatePath', 'Same', 'OnlyLocal'];
-            const ACTION_LABELS = { Download: 'Descargar', Replace: 'Reemplazar' };
-            const STATE_LABELS = { Queued: 'En cola', Running: 'Descargando', Completed: 'Completado', Failed: 'Error', Cancelled: 'Cancelado' };
-            const DAYS = [
-                { key: 'Monday', label: 'L', name: 'Lunes' }, { key: 'Tuesday', label: 'M', name: 'Martes' },
-                { key: 'Wednesday', label: 'X', name: 'Miércoles' }, { key: 'Thursday', label: 'J', name: 'Jueves' },
-                { key: 'Friday', label: 'V', name: 'Viernes' }, { key: 'Saturday', label: 'S', name: 'Sábado' },
-                { key: 'Sunday', label: 'D', name: 'Domingo' }
+
+            function t(key, ...args) {
+                const text = I18N[LANG][key] ?? I18N.en[key] ?? key;
+                return text.replace(/\{(\d+)\}/g, (_, i) => args[i] ?? '');
+            }
+
+            // Messages produced by the server are in English; translate the known ones.
+            const SERVER_MESSAGES_ES = [
+                [/^Resolution: /, 'Resolución: '], [/^Video codec: /, 'Códec de vídeo: '], [/^Audio codec: /, 'Códec de audio: '],
+                [/^Container: /, 'Contenedor: '], [/^Size: /, 'Tamaño: '],
+                [/^Select at least one local and one remote library$/, 'Marca al menos una biblioteca local y una remota'],
+                [/^Select at least one local library$/, 'Marca al menos una biblioteca local'],
+                [/^Select at least one remote library$/, 'Marca al menos una biblioteca remota'],
+                [/^Select at least one kind of difference$/, 'Elige al menos un tipo de diferencia'],
+                [/^Only movies and music libraries are supported\.?$/, 'Solo se admiten bibliotecas de películas y música'],
+                [/^All (local )?libraries (of a comparison )?must be of the same type$/, 'Todas las bibliotecas deben ser del mismo tipo'],
+                [/^Local and remote libraries must be of the same type$/, 'Las bibliotecas locales y remotas deben ser del mismo tipo'],
+                [/^The local libraries have no folders$/, 'Las bibliotecas locales no tienen carpetas'],
+                [/^An identical synchronization already exists: (.*)$/, 'Ya existe una sincronización idéntica: $1'],
+                [/^A credential for this server and user already exists: (.*)$/, 'Ya existe una credencial para este servidor y usuario: $1'],
+                [/^Credential is used by: (.*)$/, 'La credencial la usan: $1'],
+                [/^Username is required$/, 'El usuario es obligatorio'],
+                [/^Remote server credential not found$/, 'No se encuentra la credencial del servidor remoto'],
+                [/^Not compared yet$/, 'Aún no comparada'],
+                [/^Items that only exist locally cannot be downloaded$/, 'Lo que solo existe en local no se puede descargar'],
+                [/^'(.*)' is already in the queue$/, '«$1» ya está en la cola'],
+                [/^File already exists: (.*)$/, 'El archivo ya existe: $1'],
+                [/^Folder does not exist: (.*)$/, 'La carpeta no existe: $1'],
+                [/^Path must be absolute: (.*)$/, 'La ruta debe ser absoluta: $1'],
+                [/^Custom destination must be an absolute path: (.*)$/, 'La carpeta de destino debe ser una ruta absoluta: $1'],
+                [/^Invalid folder name (.*)$/, 'Nombre de carpeta no válido: $1'],
+                [/^Cancel the transfer before removing it$/, 'Cancela la transferencia antes de quitarla'],
+                [/^Local item to replace not found$/, 'No se encuentra el elemento local a reemplazar'],
+                [/^Local file to replace does not exist on disk$/, 'El archivo local a reemplazar no existe en el disco']
             ];
+
+            function tServer(message) {
+                const text = String(message ?? '');
+                if (LANG !== 'es') return text;
+                for (const [pattern, replacement] of SERVER_MESSAGES_ES) {
+                    if (pattern.test(text)) return text.replace(pattern, replacement);
+                }
+                return text;
+            }
+
+            function applyStaticTexts() {
+                page.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+                page.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+                page.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+                page.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+            }
+
+            const STATUS_ORDER = ['OnlyRemote', 'Different', 'InAlternatePath', 'Same', 'OnlyLocal'];
+            const STATUS_INFO = Object.fromEntries(STATUS_ORDER.map(k => [k, { label: t('st' + k), hint: t('hint' + k) }]));
+            const ACTION_LABELS = { Download: t('actDownload'), Replace: t('actReplace') };
+            const STATE_LABELS = Object.fromEntries(['Queued', 'Running', 'Completed', 'Failed', 'Cancelled'].map(k => [k, t('q' + k)]));
+            const DAY_SHORT = t('daysShort').split(','), DAY_LONG = t('daysLong').split(',');
+            const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+                .map((key, i) => ({ key, label: DAY_SHORT[i], name: DAY_LONG[i] }));
 
             const state = {
                 status: null,
@@ -396,7 +588,7 @@
                 });
                 if (!res.ok) {
                     let msg = res.status + ' ' + res.statusText;
-                    try { const data = await res.json(); msg = data.Error || data.title || msg; } catch (e) { /* ignore */ }
+                    try { const data = await res.json(); msg = tServer(data.Error || data.title || msg); } catch (e) { /* ignore */ }
                     throw new Error(msg);
                 }
                 return res.status === 204 ? null : res.json();
@@ -420,13 +612,13 @@
                 const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/.exec(value || '');
                 if (!m) return '';
                 const d = new Date(+m[1], +m[2] - 1, +m[3]);
-                const day = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+                const day = d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
                 return day + ' ' + m[4] + ':' + m[5] + (withSeconds ? ':' + m[6] : '');
             }
 
             function fmtDays(days) {
-                if (!days || !days.length) return 'ningún día';
-                if (days.length === 7) return 'todos los días';
+                if (!days || !days.length) return t('noDays');
+                if (days.length === 7) return t('everyDay');
                 return DAYS.filter(d => days.includes(d.key)).map(d => d.label).join(' ');
             }
 
@@ -453,8 +645,8 @@
                     main = esc(item.Name) + (hasYear ? ' <span class="rc-muted">(' + item.Year + ')</span>' : '') + '</a>';
                 }
                 let links = '<div>';
-                if (entry.Local) links += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(localLink(entry.Local.Id)) + '" title="Abrir en este servidor">↗ Local</a>';
-                if (entry.Remote && remoteLink(entry.Remote.Id)) links += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(remoteLink(entry.Remote.Id)) + '" title="Abrir en el servidor remoto">↗ Remoto</a>';
+                if (entry.Local) links += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(localLink(entry.Local.Id)) + '" title="' + t('openLocal') + '">' + t('linkLocal') + '</a>';
+                if (entry.Remote && remoteLink(entry.Remote.Id)) links += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(remoteLink(entry.Remote.Id)) + '" title="' + t('openRemote') + '">' + t('linkRemote') + '</a>';
                 links += '</div>';
                 return '<a class="rc-title" target="_blank" rel="noopener" href="' + esc(href || '#') + '">' + main + links;
             }
@@ -516,25 +708,25 @@
                     '<td><a class="rc-link" target="_blank" rel="noopener" href="' + esc(sv.Url) + '">' + esc(sv.Url) + '</a>' +
                     (sv.ServerName ? '<div class="rc-muted">' + esc(sv.ServerName) + '</div>' : '') + '</td>' +
                     '<td>' + esc(sv.Username) + '</td>' +
-                    '<td>' + (sv.LoggedIn ? '<span class="rc-ok">Sesión iniciada</span>' : '<span class="rc-muted">Sin sesión</span>') + '</td>' +
+                    '<td>' + (sv.LoggedIn ? '<span class="rc-ok">' + t('loggedIn') + '</span>' : '<span class="rc-muted">' + t('notLoggedIn') + '</span>') + '</td>' +
                     '<td>' + sv.UsedBy + '</td>' +
                     '<td style="white-space:nowrap">' +
-                    '<button class="rc-btn small" data-sv-op="test" data-id="' + sv.Id + '">Probar</button> ' +
-                    '<button class="rc-btn small" data-sv-op="edit" data-id="' + sv.Id + '">Editar</button> ' +
-                    '<button class="rc-btn small danger" data-sv-op="delete" data-id="' + sv.Id + '"' + (sv.UsedBy ? ' disabled title="Está en uso por alguna sincronización"' : '') + '>' +
-                    (state.pendingServerDelete === sv.Id ? '¿Seguro? Pulsa otra vez' : 'Eliminar') + '</button>' +
+                    '<button class="rc-btn small" data-sv-op="test" data-id="' + sv.Id + '">' + t('test') + '</button> ' +
+                    '<button class="rc-btn small" data-sv-op="edit" data-id="' + sv.Id + '">' + t('edit') + '</button> ' +
+                    '<button class="rc-btn small danger" data-sv-op="delete" data-id="' + sv.Id + '"' + (sv.UsedBy ? ' disabled title="' + t('inUse') + '"' : '') + '>' +
+                    (state.pendingServerDelete === sv.Id ? t('confirmDelete') : t('del')) + '</button>' +
                     '</td></tr>').join('') ||
-                    '<tr><td colspan="6" class="rc-muted">No hay credenciales. Crea una con "+ Nueva credencial".</td></tr>';
+                    '<tr><td colspan="6" class="rc-muted">' + t('noCreds') + '</td></tr>';
             }
 
             function openServerForm(sv) {
                 state.editingServerId = sv ? sv.Id : null;
-                $('#rcServerFormTitle').textContent = sv ? 'Editar: ' + sv.Name : 'Nueva credencial';
+                $('#rcServerFormTitle').textContent = sv ? t('editTitle', sv.Name) : t('credNewTitle');
                 $('#svName').value = sv ? sv.Name : '';
                 $('#svUrl').value = sv ? sv.Url : '';
                 $('#svUser').value = sv ? sv.Username : '';
                 $('#svPassword').value = '';
-                $('#svPassword').placeholder = sv && sv.HasPassword ? '(sin cambios)' : '';
+                $('#svPassword').placeholder = sv && sv.HasPassword ? t('unchanged') : '';
                 setStatus($('#svStatus'), '');
                 $('#rcServerForm').classList.remove('rc-hidden');
                 $('#svUrl').focus();
@@ -542,13 +734,13 @@
 
             async function saveServer() {
                 const body = { Name: $('#svName').value, Url: $('#svUrl').value, Username: $('#svUser').value, Password: $('#svPassword').value };
-                setStatus($('#svStatus'), 'Probando inicio de sesión…');
+                setStatus($('#svStatus'), t('testingLogin'));
                 try {
                     const r = state.editingServerId
                         ? await api('PUT', 'MultipleRemoteSync/Servers/' + state.editingServerId, body)
                         : await api('POST', 'MultipleRemoteSync/Servers', body);
                     $('#rcServerForm').classList.add('rc-hidden');
-                    setStatus($('#rcServerStatus'), 'Credencial "' + r.Name + '" guardada' + (r.ServerName ? ' (servidor ' + r.ServerName + ')' : ''), 'ok');
+                    setStatus($('#rcServerStatus'), t('credSaved', r.Name) + (r.ServerName ? t('serverSuffix', r.ServerName) : ''), 'ok');
                     await loadServers();
                     refreshSyncs();
                 } catch (e) {
@@ -564,9 +756,9 @@
                         return;
                     }
                     if (op === 'test') {
-                        setStatus($('#rcServerStatus'), 'Probando "' + sv.Name + '"…');
+                        setStatus($('#rcServerStatus'), t('testing', sv.Name));
                         const r = await api('POST', 'MultipleRemoteSync/Servers/' + id + '/Test');
-                        setStatus($('#rcServerStatus'), '"' + sv.Name + '": inicio de sesión correcto' + (r.ServerName ? ' (' + r.ServerName + ')' : ''), 'ok');
+                        setStatus($('#rcServerStatus'), t('loginOk', sv.Name) + (r.ServerName ? ' (' + r.ServerName + ')' : ''), 'ok');
                     } else if (op === 'delete') {
                         if (state.pendingServerDelete !== id) {
                             state.pendingServerDelete = id;
@@ -576,7 +768,7 @@
                         }
                         state.pendingServerDelete = null;
                         await api('DELETE', 'MultipleRemoteSync/Servers/' + id);
-                        setStatus($('#rcServerStatus'), 'Credencial "' + sv.Name + '" eliminada', 'ok');
+                        setStatus($('#rcServerStatus'), t('credDeleted', sv.Name), 'ok');
                     }
                 } catch (e) {
                     setStatus($('#rcServerStatus'), e.message, 'error');
@@ -599,19 +791,19 @@
 
             function renderAltPaths(paths) {
                 $('#rcAltPaths').innerHTML = paths.map(p =>
-                    '<span class="rc-chip">' + esc(p) + '<button class="rc-btn small" data-alt="' + esc(p) + '" title="Dejar de tener en cuenta">✕</button></span>').join('') ||
-                    '<span class="rc-muted">Ninguna (se añaden al crear sincronizaciones con destino "otra carpeta")</span>';
+                    '<span class="rc-chip">' + esc(p) + '<button class="rc-btn small" data-alt="' + esc(p) + '" title="' + t('removeAlt') + '">✕</button></span>').join('') ||
+                    '<span class="rc-muted">' + t('noAlt') + '</span>';
             }
 
             // ------------------------------------------------------------ editor
 
             async function openEditor(sync) {
                 if (!state.servers.length) {
-                    setStatus($('#rcSyncStatus'), 'Crea primero una credencial de servidor remoto', 'error');
+                    setStatus($('#rcSyncStatus'), t('needCredFirst'), 'error');
                     return;
                 }
                 state.editingId = sync ? sync.Id : null;
-                $('#rcEditorTitle').textContent = sync ? 'Editar: ' + sync.Name : 'Nueva sincronización';
+                $('#rcEditorTitle').textContent = sync ? t('editTitle', sync.Name) : t('syncNewTitle');
                 $('#edServer').innerHTML = state.servers.map(sv =>
                     '<option value="' + esc(sv.Id) + '">' + esc(sv.Name) + ' (' + esc(sv.Username) + ')</option>').join('');
                 if (sync) $('#edServer').value = sync.RemoteServerId;
@@ -654,13 +846,13 @@
             }
 
             async function reloadEditorLibraries() {
-                setStatus($('#edStatus'), 'Cargando bibliotecas…');
+                setStatus($('#edStatus'), t('loadingLibs'));
                 try {
                     await loadLibraries($('#edServer').value);
                     setStatus($('#edStatus'), '');
                 } catch (e) {
                     state.remoteLibs = [];
-                    setStatus($('#edStatus'), 'No se pudieron cargar las bibliotecas remotas: ' + e.message, 'error');
+                    setStatus($('#edStatus'), t('remoteLibsError', e.message), 'error');
                 }
             }
 
@@ -677,7 +869,7 @@
             // Rebuilds the library check lists for the selected type. Keeps the current ticks unless a sync is given.
             function onTypeChanged(sync) {
                 const type = $('#edType').value;
-                const sortByName = (a, b) => a.Name.localeCompare(b.Name, 'es', { sensitivity: 'base', numeric: true });
+                const sortByName = (a, b) => a.Name.localeCompare(b.Name, LOCALE, { sensitivity: 'base', numeric: true });
                 const locals = state.localLibs.filter(l => l.CollectionType === type).sort(sortByName);
                 const remotes = state.remoteLibs.filter(r => r.CollectionType === type).sort(sortByName);
                 let localSel = sync ? (sync.LocalLibraryIds || []) : checkedIds('#edLocal');
@@ -685,8 +877,8 @@
                 // A single candidate is ticked by default.
                 if (!sync && !localSel.some(id => locals.some(l => l.Id === id)) && locals.length === 1) localSel = [locals[0].Id];
                 if (!sync && !remoteSel.some(id => remotes.some(r => r.Id === id)) && remotes.length === 1) remoteSel = [remotes[0].Id];
-                $('#edLocal').innerHTML = libBox(locals, localSel, 'No hay bibliotecas locales de este tipo');
-                $('#edRemote').innerHTML = libBox(remotes, remoteSel, 'No hay bibliotecas remotas de este tipo');
+                $('#edLocal').innerHTML = libBox(locals, localSel, t('noLocalOfType'));
+                $('#edRemote').innerHTML = libBox(remotes, remoteSel, t('noRemoteOfType'));
                 onLocalChanged(sync);
                 const isMusic = type === 'music';
                 $('#edMinHeightWrap').classList.toggle('rc-hidden', isMusic);
@@ -700,7 +892,7 @@
                 const libs = state.localLibs.filter(l => ids.includes(l.Id));
                 $('#edLibFolder').innerHTML = libs.flatMap(l => l.Locations.map(p =>
                     '<option value="' + esc(p) + '">' + esc(p) + (libs.length > 1 ? ' (' + esc(l.Name) + ')' : '') + '</option>')).join('') ||
-                    '<option value="">(marca una biblioteca local)</option>';
+                    '<option value="">' + t('tickLocal') + '</option>';
                 if (current && [...$('#edLibFolder').options].some(o => o.value === current)) $('#edLibFolder').value = current;
             }
 
@@ -708,8 +900,8 @@
                 const custom = $('#edDestCustom').checked;
                 $('#edLibFolder').disabled = custom;
                 $('#edDestHint').textContent = custom
-                    ? 'Todo se descarga en esa carpeta (Película (Año)/ o Artista/Álbum/). La biblioteca no se toca.'
-                    : 'Lo que falte se descarga en la biblioteca; lo "Diferente" o "Igual" reemplaza tu archivo local.';
+                    ? t('hintCustom')
+                    : t('hintLibrary');
             }
 
             // ------------------------------------------------------------ folder picker
@@ -718,7 +910,7 @@
 
             async function pickerLoad(path) {
                 const msg = $('#edPickerMsg');
-                msg.textContent = 'Cargando…';
+                msg.textContent = t('loading');
                 try {
                     const data = await api('GET', 'MultipleRemoteSync/Folders' + (path ? '?path=' + encodeURIComponent(path) : ''));
                     pickerPath = data.Path;
@@ -729,7 +921,7 @@
                         '<button type="button" data-path="' + esc(p) + '">' + esc(p) + '</button>').join('') || '<span class="rc-muted">—</span>';
                     $('#edPickerList').innerHTML = data.Folders.map(f =>
                         '<button type="button" class="rc-picker-item" data-path="' + esc(f.Path) + '">📁 ' + esc(f.Name) + '</button>').join('')
-                        || '<div class="rc-muted" style="padding:.4em">Sin subcarpetas</div>';
+                        || '<div class="rc-muted" style="padding:.4em">' + t('noSubfolders') + '</div>';
                     msg.textContent = '';
                 } catch (e) {
                     msg.textContent = e.message;
@@ -754,7 +946,7 @@
                 const msg = $('#edPickerMsg');
                 try {
                     const res = await api('GET', 'MultipleRemoteSync/Folders/Writable?path=' + encodeURIComponent(pickerPath));
-                    if (!res.Writable) { msg.textContent = '⚠ Jellyfin no puede escribir en esta carpeta.'; return; }
+                    if (!res.Writable) { msg.textContent = t('notWritable'); return; }
                     $('#edCustomPath').value = pickerPath;
                     pickerClose();
                 } catch (e) { msg.textContent = e.message; }
@@ -798,25 +990,25 @@
                     AutoQueue: $('#edAutoQueue').checked
                 };
                 if (!body.LocalLibraryIds.length || !body.RemoteLibraryIds.length) {
-                    setStatus($('#edStatus'), 'Marca al menos una biblioteca local y una remota', 'error');
+                    setStatus($('#edStatus'), t('errTickLibs'), 'error');
                     return;
                 }
                 if (custom && !body.DestinationPath.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(body.DestinationPath)) {
-                    setStatus($('#edStatus'), 'Escribe una ruta absoluta (por ejemplo /media/descargas)', 'error');
+                    setStatus($('#edStatus'), t('errAbsPath'), 'error');
                     return;
                 }
                 if (!body.Statuses.length) {
-                    setStatus($('#edStatus'), 'Elige al menos un tipo de diferencia', 'error');
+                    setStatus($('#edStatus'), t('errKinds'), 'error');
                     return;
                 }
-                setStatus($('#edStatus'), 'Guardando…');
+                setStatus($('#edStatus'), t('saving'));
                 try {
                     const isNew = !state.editingId;
                     const saved = isNew
                         ? await api('POST', 'MultipleRemoteSync/Syncs', body)
                         : await api('PUT', 'MultipleRemoteSync/Syncs/' + state.editingId, body);
                     $('#rcEditor').classList.add('rc-hidden');
-                    setStatus($('#rcSyncStatus'), 'Sincronización "' + saved.Name + '" guardada' + (isNew ? '. Comparando por primera vez…' : ''), 'ok');
+                    setStatus($('#rcSyncStatus'), t('syncSaved', saved.Name) + (isNew ? t('firstCompare') : ''), 'ok');
                     if (isNew) await api('POST', 'MultipleRemoteSync/Syncs/' + saved.Id + '/Compare');
                     await refreshSyncs();
                     loadStatus();
@@ -839,63 +1031,63 @@
             function filterSummary(s) {
                 const f = s.Filter;
                 const parts = [];
-                if (f.Text) parts.push('texto "' + esc(f.Text) + '"');
-                if (f.YearFrom || f.YearTo) parts.push('años ' + (f.YearFrom || '…') + '–' + (f.YearTo || '…'));
+                if (f.Text) parts.push(esc(t('fText', f.Text)));
+                if (f.YearFrom || f.YearTo) parts.push(t('fYears', f.YearFrom || '…', f.YearTo || '…'));
                 if (f.MinHeight) parts.push('≥ ' + f.MinHeight + 'p');
-                if (f.OnlyRemoteBetter) parts.push('remoto mejor');
-                if (f.LosslessOnly) parts.push('sin pérdida');
-                return parts.length ? parts.join(' · ') : '<span class="rc-muted">sin filtro</span>';
+                if (f.OnlyRemoteBetter) parts.push(t('fBetter'));
+                if (f.LosslessOnly) parts.push(t('fLossless'));
+                return parts.length ? parts.join(' · ') : '<span class="rc-muted">' + t('noFilter') + '</span>';
             }
 
             function credentialLabel(id) {
                 const sv = serverById(id);
                 return sv
                     ? esc(sv.Name) + ' <span class="rc-muted">(' + esc(sv.Username) + ' @ ' + esc(sv.Url) + ')</span>'
-                    : '<span class="rc-error">credencial no encontrada</span>';
+                    : '<span class="rc-error">' + t('credNotFound') + '</span>';
             }
 
             function renderSyncs() {
                 const data = state.syncs;
-                $('#rcServerTime').textContent = 'Hora del servidor: ' + fmtServerTime(data.ServerTime, true) + ' (los horarios usan esta hora)';
+                $('#rcServerTime').textContent = t('serverTime', fmtServerTime(data.ServerTime, true));
                 $('#rcSyncList').innerHTML = data.Syncs.map(({ Sync: s, Status: st, DownloadWindowOpen: open, NextDownloadWindow: nextDl, NextCompare: nextCmp, Queued: queued, Running: running }) => {
                     const matching = st.Matching || {};
                     const total = Object.values(matching).reduce((a, b) => a + b, 0);
-                    let last = st.Checking ? '<span class="rc-state-Running">Comparando…</span>'
-                        : st.LastCheck ? new Date(st.LastCheck).toLocaleString() + ' · <b>' + total + '</b> elementos (' +
+                    let last = st.Checking ? '<span class="rc-state-Running">' + t('comparing') + '</span>'
+                        : st.LastCheck ? new Date(st.LastCheck).toLocaleString() + ' · <b>' + total + '</b> ' + t('itemsWord') + ' (' +
                             STATUS_ORDER.filter(k => s.Statuses.includes(k)).map(k => STATUS_INFO[k].label.toLowerCase() + ': ' + (matching[k] || 0)).join(', ') + ')' +
-                            (st.AutoQueued ? ' · ' + st.AutoQueued + ' encolados automáticamente' : '')
-                        : '<span class="rc-muted">Aún no comparada</span>';
-                    if (st.LastError) last += '<div class="rc-error">' + esc(st.LastError) + '</div>';
+                            (st.AutoQueued ? ' · ' + t('autoQueued', st.AutoQueued) : '')
+                        : '<span class="rc-muted">' + t('notCompared') + '</span>';
+                    if (st.LastError) last += '<div class="rc-error">' + esc(tServer(st.LastError)) + '</div>';
                     const dest = s.DestinationType === 'Custom'
-                        ? 'Otra carpeta: <code>' + esc(s.DestinationPath) + '</code>'
-                        : 'Biblioteca: <code>' + esc(s.DestinationPath) + '</code>';
+                        ? t('destCustomLabel') + ': <code>' + esc(s.DestinationPath) + '</code>'
+                        : t('destLibraryLabel') + ': <code>' + esc(s.DestinationPath) + '</code>';
                     const compare = s.CompareEnabled
-                        ? fmtDays(s.CompareDays) + ' a las ' + esc(s.CompareTime) + (nextCmp ? ' <span class="rc-muted">· próxima: ' + fmtServerTime(nextCmp) + '</span>' : '')
-                        : '<span class="rc-muted">solo manual</span>';
-                    const download = fmtDays(s.DownloadDays) + ' de ' + esc(s.DownloadStart) + ' a ' + esc(s.DownloadEnd) +
-                        (open ? ' <span class="rc-open">● franja abierta</span>' : nextDl ? ' <span class="rc-muted">· próxima: ' + fmtServerTime(nextDl) + '</span>' : '');
+                        ? esc(t('compareAt', fmtDays(s.CompareDays), s.CompareTime)) + (nextCmp ? ' <span class="rc-muted">· ' + t('next', fmtServerTime(nextCmp)) + '</span>' : '')
+                        : '<span class="rc-muted">' + t('manualOnly') + '</span>';
+                    const download = esc(t('downloadWindow', fmtDays(s.DownloadDays), s.DownloadStart, s.DownloadEnd)) +
+                        (open ? ' <span class="rc-open">' + t('windowOpen') + '</span>' : nextDl ? ' <span class="rc-muted">· ' + t('next', fmtServerTime(nextDl)) + '</span>' : '');
                     const types = STATUS_ORDER.filter(k => s.Statuses.includes(k)).map(k => '<span class="rc-pill">' + STATUS_INFO[k].label + '</span>').join('');
                     return '<div class="rc-card">' +
                         '<div class="rc-card-title">' + esc(s.Name) + '</div>' +
-                        '<div class="rc-muted">' + esc(s.LocalName) + ' ↔ ' + esc(s.RemoteName) + ' · ' + (s.CollectionType === 'music' ? 'música' : 'películas') + '</div>' +
+                        '<div class="rc-muted">' + esc(s.LocalName) + ' ↔ ' + esc(s.RemoteName) + ' · ' + (s.CollectionType === 'music' ? t('music') : t('movies')).toLowerCase() + '</div>' +
                         '<dl>' +
-                        '<dt>Credencial</dt><dd>' + credentialLabel(s.RemoteServerId) + '</dd>' +
-                        '<dt>Destino</dt><dd>' + dest + '</dd>' +
-                        '<dt>Comparación</dt><dd>' + compare + '</dd>' +
-                        '<dt>Descargas</dt><dd>' + download + '</dd>' +
-                        '<dt>Tipos</dt><dd>' + types + '</dd>' +
-                        '<dt>Filtro</dt><dd>' + filterSummary(s) + (s.AutoQueue ? ' · <b>encolado automático</b>' : '') + '</dd>' +
-                        '<dt>Última comparación</dt><dd>' + last + '</dd>' +
-                        '<dt>En cola</dt><dd>' + queued + (running ? ' · <span class="rc-state-Running">descargando</span>' : '') + '</dd>' +
+                        '<dt>' + t('dtCredential') + '</dt><dd>' + credentialLabel(s.RemoteServerId) + '</dd>' +
+                        '<dt>' + t('dtDestination') + '</dt><dd>' + dest + '</dd>' +
+                        '<dt>' + t('dtComparison') + '</dt><dd>' + compare + '</dd>' +
+                        '<dt>' + t('dtDownloads') + '</dt><dd>' + download + '</dd>' +
+                        '<dt>' + t('dtKinds') + '</dt><dd>' + types + '</dd>' +
+                        '<dt>' + t('dtFilter') + '</dt><dd>' + filterSummary(s) + (s.AutoQueue ? ' · <b>' + t('autoQueueOn') + '</b>' : '') + '</dd>' +
+                        '<dt>' + t('dtLast') + '</dt><dd>' + last + '</dd>' +
+                        '<dt>' + t('dtQueued') + '</dt><dd>' + queued + (running ? ' · <span class="rc-state-Running">' + t('downloading') + '</span>' : '') + '</dd>' +
                         '</dl>' +
                         '<div class="rc-actions" style="margin-bottom:0">' +
-                        '<button class="rc-btn small primary" data-sync-op="compare" data-id="' + s.Id + '"' + (st.Checking ? ' disabled' : '') + '>Comparar ahora</button>' +
-                        '<button class="rc-btn small" data-sync-op="download" data-id="' + s.Id + '"' + (queued ? '' : ' disabled') + ' title="Descargar ya lo encolado, sin esperar a la franja">Descargar ahora' + (queued ? ' (' + queued + ')' : '') + '</button>' +
-                        '<button class="rc-btn small" data-sync-op="view" data-id="' + s.Id + '"' + (st.LastCheck && !st.LastError ? '' : ' disabled') + '>Ver</button>' +
-                        '<button class="rc-btn small" data-sync-op="edit" data-id="' + s.Id + '">Editar</button>' +
-                        '<button class="rc-btn small danger" data-sync-op="delete" data-id="' + s.Id + '">' + (state.pendingDelete === s.Id ? '¿Seguro? Pulsa otra vez' : 'Eliminar') + '</button>' +
+                        '<button class="rc-btn small primary" data-sync-op="compare" data-id="' + s.Id + '"' + (st.Checking ? ' disabled' : '') + '>' + t('compareNow') + '</button>' +
+                        '<button class="rc-btn small" data-sync-op="download" data-id="' + s.Id + '"' + (queued ? '' : ' disabled') + ' title="' + t('downloadNowTitle') + '">' + t('downloadNow') + (queued ? ' (' + queued + ')' : '') + '</button>' +
+                        '<button class="rc-btn small" data-sync-op="view" data-id="' + s.Id + '"' + (st.LastCheck && !st.LastError ? '' : ' disabled') + '>' + t('view') + '</button>' +
+                        '<button class="rc-btn small" data-sync-op="edit" data-id="' + s.Id + '">' + t('edit') + '</button>' +
+                        '<button class="rc-btn small danger" data-sync-op="delete" data-id="' + s.Id + '">' + (state.pendingDelete === s.Id ? t('confirmDelete') : t('del')) + '</button>' +
                         '</div></div>';
-                }).join('') || '<div class="rc-muted">No hay sincronizaciones. Pulsa "+ Nueva sincronización".</div>';
+                }).join('') || '<div class="rc-muted">' + t('noSyncs') + '</div>';
             }
 
             async function syncOp(op, id) {
@@ -920,7 +1112,7 @@
                         state.pendingDelete = null;
                         await api('DELETE', 'MultipleRemoteSync/Syncs/' + id);
                         if (state.view && state.view.sync.Id === id) closeView();
-                        setStatus($('#rcSyncStatus'), 'Sincronización "' + item.Sync.Name + '" eliminada', 'ok');
+                        setStatus($('#rcSyncStatus'), t('syncDeleted', item.Sync.Name), 'ok');
                     }
                 } catch (e) {
                     setStatus($('#rcSyncStatus'), e.message, 'error');
@@ -946,7 +1138,7 @@
                     $('#rcSearch').value = '';
                     setStatus($('#rcViewStatus'), '');
                 }
-                $('#rcViewTitle').textContent = 'Ver: ' + sync.Name;
+                $('#rcViewTitle').textContent = t('viewTitle', sync.Name);
                 $('#rcView').classList.remove('rc-hidden');
                 renderView();
                 if (!keep) $('#rcView').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -989,15 +1181,15 @@
                 });
             }
 
-            const MUSIC_MODES = [{ key: 'albums', label: 'Álbumes' }, { key: 'artists', label: 'Artistas' }, { key: 'songs', label: 'Canciones' }];
-            const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+            const MUSIC_MODES = [{ key: 'albums', label: t('modeAlbums') }, { key: 'artists', label: t('modeArtists') }, { key: 'songs', label: t('modeSongs') }];
+            const collator = new Intl.Collator(LOCALE, { sensitivity: 'base', numeric: true });
 
             function viewMode() { return state.view.sync.CollectionType === 'music' ? state.musicMode : 'songs'; }
             function itemOf(v) { return v.Entry.Remote || v.Entry.Local; }
             function plain(text) { return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
             function initialOf(text) { const c = plain(text).charAt(0).toUpperCase(); return c >= 'A' && c <= 'Z' ? c : '#'; }
-            function artistOf(m) { return m.AlbumArtist || m.Artist || 'Artista desconocido'; }
-            function albumOf(m) { return m.Album || 'Álbum desconocido'; }
+            function artistOf(m) { return m.AlbumArtist || m.Artist || t('unknownArtist'); }
+            function albumOf(m) { return m.Album || t('unknownAlbum'); }
             function byName(a, b) { return collator.compare(plain(a.name), plain(b.name)); }
 
             function trackOrder(a, b) {
@@ -1062,7 +1254,7 @@
                 for (const u of allUnits()) { const l = unitLetter(u); counts[l] = (counts[l] || 0) + 1; }
                 if (state.letter && !counts[state.letter]) state.letter = null;
                 $('#rcLetters').innerHTML =
-                    '<button type="button" class="rc-letter' + (state.letter ? '' : ' active') + '" data-letter="">Todo</button>' +
+                    '<button type="button" class="rc-letter' + (state.letter ? '' : ' active') + '" data-letter="">' + t('all') + '</button>' +
                     LETTERS.map(l => '<button type="button" class="rc-letter' + (state.letter === l ? ' active' : '') + '" data-letter="' + l + '"' +
                         (counts[l] ? ' title="' + counts[l] + '"' : ' disabled') + '>' + l + '</button>').join('');
             }
@@ -1091,16 +1283,17 @@
             function renderView() {
                 const sync = state.view.sync;
                 const counts = countByStatus();
-                $('#rcViewInfo').innerHTML = 'Resultado de la última comparación con el tipo y filtro de esta sincronización. ' +
-                    'Lo que marques se descargará ' + (sync.DestinationType === 'Custom' ? 'en <code>' + esc(sync.DestinationPath) + '</code>' : 'en la biblioteca') +
-                    ' de ' + esc(sync.DownloadStart) + ' a ' + esc(sync.DownloadEnd) + ' (' + fmtDays(sync.DownloadDays) + '), o al pulsar "Descargar ahora".';
+                const where = sync.DestinationType === 'Custom'
+                    ? esc(t('intoPath', '\u0001')).replace('\u0001', '<code>' + esc(sync.DestinationPath) + '</code>')
+                    : esc(t('intoLibrary'));
+                $('#rcViewInfo').innerHTML = esc(t('viewInfo', '\u0000', sync.DownloadStart, sync.DownloadEnd, fmtDays(sync.DownloadDays))).replace('\u0000', where);
                 $('#rcTabs').innerHTML = STATUS_ORDER.filter(k => sync.Statuses.includes(k)).map(k =>
                     '<button type="button" class="rc-tab' + (k === state.tab ? ' active' : '') + '" data-tab="' + k + '">' +
                     STATUS_INFO[k].label + ' (' + (counts[k] || 0) + ')</button>').join('');
 
                 const isMusic = sync.CollectionType === 'music';
                 $('#rcModes').classList.toggle('rc-hidden', !isMusic);
-                $('#rcModes').innerHTML = '<span class="rc-muted">Ver por:</span>' + MUSIC_MODES.map(m =>
+                $('#rcModes').innerHTML = '<span class="rc-muted">' + t('viewBy') + '</span>' + MUSIC_MODES.map(m =>
                     '<button type="button" class="rc-tab' + (m.key === state.musicMode ? ' active' : '') + '" data-mode="' + m.key + '">' + m.label + '</button>').join('');
 
                 renderLetters();
@@ -1108,16 +1301,16 @@
                 const { pages, items: shown } = pageEntries(visible);
                 state.groupIndex = new Map();
                 $('#rcRows').innerHTML = shown.map(u => u.type === 'song' ? songRow(u.v, 0) : groupRows(u, 0)).join('') ||
-                    '<tr><td colspan="6" class="rc-muted">Nada en esta pestaña</td></tr>';
+                    '<tr><td colspan="6" class="rc-muted">' + t('nothingHere') + '</td></tr>';
                 for (const cb of document.querySelectorAll('#rcRows input[data-partial]')) cb.indeterminate = true;
 
                 const selectable = shown.flatMap(u => u.entries).filter(isSelectable);
                 $('#rcSelectAll').style.visibility = selectable.length ? '' : 'hidden';
                 $('#rcSelectAll').checked = selectable.length > 0 && selectable.every(v => state.selected.has(entryKey(v)));
-                const noun = { albums: 'álbumes', artists: 'artistas', songs: isMusic ? 'canciones' : 'elementos' }[viewMode()];
+                const noun = { albums: t('nAlbums'), artists: t('nArtists'), songs: isMusic ? t('nSongs') : t('nItems') }[viewMode()];
                 $('#rcShown').textContent = visible.length
-                    ? 'Mostrando ' + (state.page * PAGE_SIZE + 1) + '–' + (state.page * PAGE_SIZE + shown.length) + ' de ' + visible.length + ' ' + noun +
-                      (state.letter ? ' (letra ' + state.letter + ')' : '')
+                    ? t('showing', state.page * PAGE_SIZE + 1, state.page * PAGE_SIZE + shown.length, visible.length, noun) +
+                      (state.letter ? t('letterSuffix', state.letter) : '')
                     : '';
                 renderPager(pages);
                 $('#rcEnqueue').classList.toggle('rc-hidden', !tabEntries().some(v => v.Action));
@@ -1133,9 +1326,9 @@
             function songRow(v, level) {
                 const e = v.Entry;
                 const key = entryKey(v);
-                let diffs = e.Differences.map(esc).join('<br>');
-                if (e.RemoteIsBetter) diffs = '<div class="rc-better">Remoto mejor</div>' + diffs;
-                if (e.AlternatePath) diffs += (diffs ? '<br>' : '') + '<span class="rc-alt" title="' + esc(e.AlternatePath) + '">Copia en: ' + esc(e.AlternatePath) + '</span>';
+                let diffs = e.Differences.map(d => esc(tServer(d))).join('<br>');
+                if (e.RemoteIsBetter) diffs = '<div class="rc-better">' + t('remoteBetter') + '</div>' + diffs;
+                if (e.AlternatePath) diffs += (diffs ? '<br>' : '') + '<span class="rc-alt" title="' + esc(e.AlternatePath) + '">' + esc(t('copyAt', e.AlternatePath)) + '</span>';
                 return '<tr>' +
                     '<td>' + (isSelectable(v) ? '<input type="checkbox" class="rc-sel" data-key="' + esc(key) + '"' + (state.selected.has(key) ? ' checked' : '') + '>' : '') + '</td>' +
                     '<td><div style="padding-left:' + (level * 2.2) + 'em">' + titleHtml(e) + '</div></td>' +
@@ -1152,7 +1345,7 @@
                 const formats = [...new Set(items.map(m => String(m.AudioCodec || m.Container || '').toUpperCase()).filter(Boolean))];
                 const kbps = items.map(m => m.Bitrate || 0).filter(b => b > 0);
                 const avg = kbps.length ? Math.round(kbps.reduce((a, b) => a + b, 0) / kbps.length / 1000) + ' kbps' : '';
-                return '<div>' + items.length + ' canc. · ' + esc([formats.join('/'), avg].filter(Boolean).join(' · ')) + '</div>' +
+                return '<div>' + esc(items.length === 1 ? t('songsAbbrOne') : t('songsAbbr', items.length)) + ' · ' + esc([formats.join('/'), avg].filter(Boolean).join(' · ')) + '</div>' +
                     '<div class="rc-muted">' + fmtSize(items.reduce((s, m) => s + (m.Size || 0), 0)) + '</div>';
             }
 
@@ -1170,8 +1363,8 @@
             function groupDiffsHtml(g) {
                 const better = g.entries.filter(v => v.Entry.RemoteIsBetter).length;
                 const alt = g.entries.filter(v => v.Entry.AlternatePath).length;
-                return (better ? '<div class="rc-better">' + better + ' con remoto mejor</div>' : '') +
-                    (alt ? '<div class="rc-alt">' + alt + ' en carpeta alternativa</div>' : '');
+                return (better ? '<div class="rc-better">' + t('withBetter', better) + '</div>' : '') +
+                    (alt ? '<div class="rc-alt">' + t('inAlt', alt) + '</div>' : '');
             }
 
             function groupLinks(g) {
@@ -1179,8 +1372,8 @@
                 const local = g.entries.map(v => v.Entry.Local && v.Entry.Local[field]).find(Boolean);
                 const remote = g.entries.map(v => v.Entry.Remote && v.Entry.Remote[field]).find(Boolean);
                 let html = '<div>';
-                if (local) html += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(localLink(local)) + '" title="Abrir en este servidor">↗ Local</a>';
-                if (remote && remoteLink(remote)) html += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(remoteLink(remote)) + '" title="Abrir en el servidor remoto">↗ Remoto</a>';
+                if (local) html += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(localLink(local)) + '" title="' + t('openLocal') + '">' + t('linkLocal') + '</a>';
+                if (remote && remoteLink(remote)) html += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(remoteLink(remote)) + '" title="' + t('openRemote') + '">' + t('linkRemote') + '</a>';
                 return html + '</div>';
             }
 
@@ -1189,8 +1382,10 @@
                 if (!sel.length) return '';
                 const n = sel.filter(v => state.selected.has(entryKey(v))).length;
                 return '<input type="checkbox" class="rc-gsel" data-group="' + esc(g.key) + '"' + (n === sel.length ? ' checked' : '') +
-                    (n > 0 && n < sel.length ? ' data-partial="1"' : '') + ' title="Marcar ' + sel.length + ' canciones">';
+                    (n > 0 && n < sel.length ? ' data-partial="1"' : '') + ' title="' + t('markN', sel.length) + '">';
             }
+
+            function songsText(n) { return n === 1 ? t('songOne') : t('songMany', n); }
 
             function groupRows(g, level) {
                 state.groupIndex.set(g.key, g);
@@ -1199,15 +1394,15 @@
                 if (g.type === 'album') {
                     title = '<b>' + esc(g.name) + '</b>' + (g.year ? ' <span class="rc-muted">(' + g.year + ')</span>' : '') +
                         (level === 0 ? '<div class="rc-muted">' + esc(g.artist) + '</div>' : '') +
-                        '<div class="rc-muted">' + g.entries.length + (g.entries.length === 1 ? ' canción' : ' canciones') + '</div>';
+                        '<div class="rc-muted">' + songsText(g.entries.length) + '</div>';
                 } else {
-                    title = '<b>' + esc(g.name) + '</b><div class="rc-muted">' + g.albums.length + (g.albums.length === 1 ? ' álbum' : ' álbumes') +
-                        ' · ' + g.entries.length + (g.entries.length === 1 ? ' canción' : ' canciones') + '</div>';
+                    title = '<b>' + esc(g.name) + '</b><div class="rc-muted">' + (g.albums.length === 1 ? t('albumOne') : t('albumMany', g.albums.length)) +
+                        ' · ' + songsText(g.entries.length) + '</div>';
                 }
                 let html = '<tr class="rc-group">' +
                     '<td>' + groupCheckbox(g) + '</td>' +
                     '<td><div style="display:flex;gap:.5em;align-items:flex-start;padding-left:' + (level * 2.2) + 'em">' +
-                    '<button type="button" class="rc-toggle" data-toggle="' + esc(g.key) + '" title="' + (open ? 'Plegar' : 'Desplegar') + '">' + (open ? '▾' : '▸') + '</button>' +
+                    '<button type="button" class="rc-toggle" data-toggle="' + esc(g.key) + '" title="' + (open ? t('collapse') : t('expand')) + '">' + (open ? '▾' : '▸') + '</button>' +
                     '<div>' + title + groupLinks(g) + '</div></div></td>' +
                     '<td>' + groupSummary(g.entries.map(v => v.Entry.Local)) + '</td>' +
                     '<td>' + groupSummary(g.entries.map(v => v.Entry.Remote)) + '</td>' +
@@ -1224,21 +1419,21 @@
 
             function updateSelectedCount() {
                 const n = tabEntries().filter(v => state.selected.has(entryKey(v)) && isSelectable(v)).length;
-                $('#rcEnqueue').textContent = 'Marcar para descargar' + (n ? ' (' + n + ')' : '');
+                $('#rcEnqueue').textContent = t('markForDownload') + (n ? ' (' + n + ')' : '');
                 $('#rcEnqueue').disabled = n === 0;
             }
 
             async function enqueueSelected() {
                 const chosen = tabEntries().filter(v => state.selected.has(entryKey(v)) && isSelectable(v));
                 if (!chosen.length) return;
-                setStatus($('#rcViewStatus'), 'Añadiendo ' + chosen.length + ' elementos a la cola…');
+                setStatus($('#rcViewStatus'), t('adding', chosen.length));
                 try {
                     const r = await api('POST', 'MultipleRemoteSync/Syncs/' + state.view.sync.Id + '/Enqueue', {
                         Items: chosen.map(v => ({ RemoteItemId: v.Entry.Remote.Id, LocalItemId: v.Entry.Local ? v.Entry.Local.Id : null, Status: v.Entry.Status }))
                     });
                     for (const v of chosen) state.selected.delete(entryKey(v));
-                    let msg = r.Queued + ' elementos marcados para descargar';
-                    if (r.Errors.length) msg += ' · ' + r.Errors.length + ' errores: ' + r.Errors.slice(0, 3).join(' | ');
+                    let msg = t('marked', r.Queued);
+                    if (r.Errors.length) msg += ' · ' + t('errorsN', r.Errors.length, r.Errors.slice(0, 3).map(tServer).join(' | '));
                     setStatus($('#rcViewStatus'), msg, r.Errors.length ? 'error' : 'ok');
                     await openView(state.view.sync, false);
                     refreshSyncs();
@@ -1254,16 +1449,16 @@
                 try {
                     const q = await api('GET', 'MultipleRemoteSync/Queue');
                     state.paused = q.Paused;
-                    $('#rcPause').textContent = q.Paused ? 'Reanudar' : 'Pausar';
+                    $('#rcPause').textContent = q.Paused ? t('resume') : t('pause');
                     const syncNames = {};
                     if (state.syncs) for (const x of state.syncs.Syncs) syncNames[x.Sync.Id] = x.Sync.Name;
                     const jobs = q.Jobs.map(x => Object.assign({}, x.Job, { WaitingForWindow: x.WaitingForWindow }));
                     const pending = jobs.filter(j => j.State === 'Queued').length;
                     const waiting = jobs.filter(j => j.WaitingForWindow).length;
                     const running = jobs.find(j => j.State === 'Running');
-                    $('#rcQueueSummary').textContent = (q.Paused ? 'En pausa · ' : '') + pending + ' en cola' +
-                        (waiting ? ' (' + waiting + ' esperando su franja)' : '') +
-                        (running ? ' · descargando: ' + running.DisplayName : '');
+                    $('#rcQueueSummary').textContent = (q.Paused ? t('pausedPrefix') : '') + t('inQueue', pending) +
+                        (waiting ? t('waitingN', waiting) : '') +
+                        (running ? t('downloadingX', running.DisplayName) : '');
 
                     const firstQueued = jobs.findIndex(j => j.State === 'Queued');
                     $('#rcQueueRows').innerHTML = jobs.map((j, index) => {
@@ -1280,27 +1475,27 @@
                         }
                         const b = [];
                         if (j.State === 'Queued') {
-                            b.push('<button class="rc-btn small" data-op="up" data-id="' + j.Id + '" title="Subir">▲</button>');
-                            b.push('<button class="rc-btn small" data-op="down" data-id="' + j.Id + '" title="Bajar">▼</button>');
+                            b.push('<button class="rc-btn small" data-op="up" data-id="' + j.Id + '" title="' + t('moveUp') + '">▲</button>');
+                            b.push('<button class="rc-btn small" data-op="down" data-id="' + j.Id + '" title="' + t('moveDown') + '">▼</button>');
                             if (j.WaitingForWindow || q.Paused || index !== firstQueued) {
-                                b.push('<button class="rc-btn small" data-op="runnow" data-id="' + j.Id + '" title="Ejecutar en cuanto termine la transferencia actual, ignorando la franja">Ejecutar ahora</button>');
+                                b.push('<button class="rc-btn small" data-op="runnow" data-id="' + j.Id + '" title="' + t('runNowTitle') + '">' + t('runNow') + '</button>');
                             }
                         }
-                        if (j.State === 'Queued' || j.State === 'Running') b.push('<button class="rc-btn small" data-op="cancel" data-id="' + j.Id + '">Cancelar</button>');
-                        if (j.State === 'Failed' || j.State === 'Cancelled') b.push('<button class="rc-btn small" data-op="retry" data-id="' + j.Id + '">Reintentar</button>');
-                        if (j.State !== 'Running') b.push('<button class="rc-btn small" data-op="remove" data-id="' + j.Id + '">Quitar</button>');
+                        if (j.State === 'Queued' || j.State === 'Running') b.push('<button class="rc-btn small" data-op="cancel" data-id="' + j.Id + '">' + t('cancel') + '</button>');
+                        if (j.State === 'Failed' || j.State === 'Cancelled') b.push('<button class="rc-btn small" data-op="retry" data-id="' + j.Id + '">' + t('retry') + '</button>');
+                        if (j.State !== 'Running') b.push('<button class="rc-btn small" data-op="remove" data-id="' + j.Id + '">' + t('remove') + '</button>');
                         return '<tr>' +
                             '<td>' + esc(j.DisplayName) + '</td>' +
-                            '<td class="rc-muted">' + (j.SyncId ? esc(syncNames[j.SyncId] || '(eliminada)') : 'manual') + '</td>' +
+                            '<td class="rc-muted">' + (j.SyncId ? esc(syncNames[j.SyncId] || t('deletedSync')) : t('manual')) + '</td>' +
                             '<td>' + ACTION_LABELS[j.Action] + '</td>' +
-                            '<td class="rc-state-' + j.State + '">' + (j.WaitingForWindow ? 'Esperando franja' : STATE_LABELS[j.State]) +
-                            (j.RunNow && j.State === 'Queued' ? '<div class="rc-muted">forzado</div>' : '') +
-                            (j.Error ? '<div class="rc-muted">' + esc(j.Error) + '</div>' : '') + '</td>' +
+                            '<td class="rc-state-' + j.State + '">' + (j.WaitingForWindow ? t('waitingWindow') : STATE_LABELS[j.State]) +
+                            (j.RunNow && j.State === 'Queued' ? '<div class="rc-muted">' + t('forced') + '</div>' : '') +
+                            (j.Error ? '<div class="rc-muted">' + esc(tServer(j.Error)) + '</div>' : '') + '</td>' +
                             '<td>' + progress + '</td>' +
                             '<td class="rc-muted" title="' + esc(j.TargetPath) + '">' + esc(j.TargetPath) + '</td>' +
                             '<td style="white-space:nowrap">' + b.join(' ') + '</td>' +
                             '</tr>';
-                    }).join('') || '<tr><td colspan="7" class="rc-muted">La cola está vacía</td></tr>';
+                    }).join('') || '<tr><td colspan="7" class="rc-muted">' + t('queueEmpty') + '</td></tr>';
                 } catch (e) {
                     $('#rcQueueSummary').textContent = e.message;
                 }
@@ -1326,6 +1521,7 @@
 
             // ------------------------------------------------------------ events
 
+            applyStaticTexts();
             daysHtml('#edCompareDays');
             daysHtml('#edDownloadDays');
 
