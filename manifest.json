@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "6f1c2a4e-8b7d-4e5f-9a3b-2c1d0e9f8a71",
+    "name": "Remote Compare",
+    "description": "Compare libraries with other Jellyfin servers and download or replace media from them.",
+    "overview": "Compare and sync movies and music libraries with remote Jellyfin servers",
+    "owner": "manuel-alcocer",
+    "category": "General",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "Initial release",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/manuel-alcocer/jellyfin-plugin-remote-compare/releases/download/v1.0.0.0/remote-compare_1.0.0.0.zip",
+        "checksum": "3896e77e8e728d132e31225331cd966f",
+        "timestamp": "2026-12-06T11:06:43Z"
+      }
+    ]
+  }
+]
