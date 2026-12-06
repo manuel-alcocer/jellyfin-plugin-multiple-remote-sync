@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Remote Compare</title>
+</head>
+<body>
+<div id="remoteComparePage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <style>
+        #remoteComparePage .rc-section { margin-bottom: 2.5em; }
+        #remoteComparePage .rc-hidden { display: none !important; }
+        #remoteComparePage .rc-status { margin: .5em 0; opacity: .85; }
+        #remoteComparePage .rc-error { color: #ff6b6b; }
+        #remoteComparePage .rc-ok { color: #6bd66b; }
+        #remoteComparePage .rc-muted { opacity: .6; font-size: .9em; }
+        #remoteComparePage .rc-better { color: #6bd66b; font-weight: bold; }
+        #remoteComparePage .rc-alt { color: #e0b44c; }
+        #remoteComparePage .rc-open { color: #6bd66b; }
+
+        /* Generic form controls (native, same height so everything lines up) */
+        #remoteComparePage .rc-grid { display: flex; flex-wrap: wrap; gap: .8em 1.2em; align-items: flex-end; }
+        #remoteComparePage .rc-field { display: flex; flex-direction: column; gap: .3em; min-width: 200px; flex: 1 1 220px; }
+        #remoteComparePage .rc-field.rc-narrow { flex: 0 0 auto; min-width: 0; }
+        #remoteComparePage .rc-field > span { font-size: .9em; opacity: .8; }
+        #remoteComparePage .rc-input { height: 2.4em; box-sizing: border-box; padding: 0 .6em; background: #292929; color: inherit;
+            border: 1px solid rgba(255,255,255,.15); border-radius: 4px; font: inherit; color-scheme: dark; }
+        #remoteComparePage .rc-input:focus { outline: 2px solid #00a4dc; outline-offset: -1px; }
+        #remoteComparePage .rc-input:disabled { opacity: .45; }
+        #remoteComparePage .rc-check { display: inline-flex; align-items: center; gap: .5em; height: 2.4em; cursor: pointer; white-space: nowrap; }
+        #remoteComparePage .rc-check input { width: 1.2em; height: 1.2em; accent-color: #00a4dc; margin: 0; }
+        #remoteComparePage .rc-btn { height: 2.4em; padding: 0 1.1em; border: 0; border-radius: 4px; cursor: pointer; font: inherit;
+            background: rgba(255,255,255,.12); color: inherit; white-space: nowrap; }
+        #remoteComparePage .rc-btn:hover { background: rgba(255,255,255,.2); }
+        #remoteComparePage .rc-btn.primary { background: #00a4dc; color: #fff; }
+        #remoteComparePage .rc-btn.primary:hover { background: #0090c2; }
+        #remoteComparePage .rc-btn.danger:hover { background: #b33; }
+        #remoteComparePage .rc-btn:disabled { opacity: .45; cursor: default; }
+        #remoteComparePage .rc-btn.small { height: 2em; padding: 0 .7em; font-size: .9em; }
+        #remoteComparePage .rc-actions { display: flex; gap: .6em; flex-wrap: wrap; align-items: center; margin: .8em 0; }
+
+        /* Day toggles */
+        #remoteComparePage .rc-days { display: inline-flex; gap: .25em; height: 2.4em; align-items: center; }
+        #remoteComparePage .rc-day { width: 2.1em; height: 2.1em; border-radius: 50%; border: 0; cursor: pointer;
+            background: rgba(255,255,255,.08); color: inherit; font: inherit; font-size: .85em; }
+        #remoteComparePage .rc-day.on { background: #00a4dc; color: #fff; }
+
+        /* Panels (editor and view) */
+        #remoteComparePage .rc-panel { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 1.2em 1.4em; margin: 1em 0; }
+        #remoteComparePage .rc-step { margin-bottom: 1.4em; }
+        #remoteComparePage .rc-step h3 { margin: 0 0 .6em; font-size: 1.05em; font-weight: 600; }
+        #remoteComparePage .rc-step h3 b { display: inline-flex; width: 1.6em; height: 1.6em; border-radius: 50%; background: #00a4dc; color: #fff;
+            align-items: center; justify-content: center; margin-right: .5em; font-size: .85em; }
+        #remoteComparePage .rc-sub { font-size: .9em; opacity: .8; margin: .6em 0 .3em; }
+
+        /* Sync cards */
+        #remoteComparePage .rc-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 1em 1.2em; margin-bottom: .9em; }
+        #remoteComparePage .rc-card-title { font-size: 1.1em; font-weight: 600; }
+        #remoteComparePage .rc-card dl { display: grid; grid-template-columns: max-content 1fr; gap: .25em 1em; margin: .7em 0; font-size: .93em; }
+        #remoteComparePage .rc-card dt { opacity: .6; }
+        #remoteComparePage .rc-card dd { margin: 0; }
+        #remoteComparePage .rc-pill { display: inline-block; padding: .05em .6em; border-radius: 1em; background: rgba(255,255,255,.1); margin: 0 .3em .2em 0; font-size: .9em; }
+
+        /* Tables */
+        #remoteComparePage table { width: 100%; border-collapse: collapse; font-size: .9em; }
+        #remoteComparePage th, #remoteComparePage td { text-align: left; padding: .4em .5em; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+        #remoteComparePage th { position: sticky; top: 0; background: #202020; z-index: 1; }
+        #remoteComparePage .rc-table-wrap { max-height: 65vh; overflow: auto; }
+        #remoteComparePage .rc-tabs { display: flex; gap: .5em; flex-wrap: wrap; margin: .8em 0; }
+        #remoteComparePage .rc-tab { padding: .4em .9em; border-radius: 1em; cursor: pointer; background: rgba(255,255,255,.08); border: 0; color: inherit; font: inherit; }
+        #remoteComparePage .rc-tab.active { background: #00a4dc; color: #fff; }
+        #remoteComparePage a.rc-link { color: #00a4dc; text-decoration: none; white-space: nowrap; font-size: .85em; margin-right: .8em; }
+        #remoteComparePage a.rc-link:hover { text-decoration: underline; }
+        #remoteComparePage a.rc-title { color: inherit; text-decoration: none; }
+        #remoteComparePage a.rc-title:hover { color: #00a4dc; text-decoration: underline; }
+        #remoteComparePage .rc-progress { height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; min-width: 120px; }
+        #remoteComparePage .rc-progress > div { height: 100%; background: #00a4dc; }
+        #remoteComparePage .rc-state-Queued { color: #e0b44c; }
+        #remoteComparePage .rc-state-Running { color: #00a4dc; }
+        #remoteComparePage .rc-state-Completed { color: #6bd66b; }
+        #remoteComparePage .rc-state-Failed { color: #ff6b6b; }
+        #remoteComparePage .rc-state-Cancelled { opacity: .6; }
+        #remoteComparePage .rc-chip { display: inline-flex; align-items: center; gap: .4em; padding: .2em .3em .2em .7em; margin: .2em .4em .2em 0;
+            border-radius: 1em; background: rgba(255,255,255,.08); font-size: .9em; }
+    </style>
+
+    <div data-role="content">
+        <div class="content-primary">
+
+            <!-- ============ Credentials ============ -->
+            <div class="rc-section">
+                <h2 class="sectionTitle">Credenciales de servidores remotos</h2>
+                <div class="rc-actions">
+                    <button type="button" id="rcNewServer" class="rc-btn primary">+ Nueva credencial</button>
+                </div>
+                <div id="rcServerForm" class="rc-panel rc-hidden">
+                    <h3 id="rcServerFormTitle" style="margin-top:0">Nueva credencial</h3>
+                    <div class="rc-grid">
+                        <label class="rc-field"><span>Nombre</span>
+                            <input class="rc-input" type="text" id="svName" placeholder="Opcional (p. ej. Casa de Ana)" /></label>
+                        <label class="rc-field"><span>URL del servidor</span>
+                            <input class="rc-input" type="text" id="svUrl" placeholder="https://jellyfin.ejemplo.com" /></label>
+                        <label class="rc-field"><span>Usuario</span>
+                            <input class="rc-input" type="text" id="svUser" autocomplete="off" /></label>
+                        <label class="rc-field"><span>Contraseña</span>
+                            <input class="rc-input" type="password" id="svPassword" autocomplete="new-password" /></label>
+                    </div>
+                    <div class="rc-actions">
+                        <button type="button" id="svSave" class="rc-btn primary">Probar y guardar</button>
+                        <button type="button" id="svCancel" class="rc-btn">Cancelar</button>
+                        <span id="svStatus" class="rc-status"></span>
+                    </div>
+                </div>
+                <div id="rcServerStatus" class="rc-status"></div>
+                <div class="rc-table-wrap">
+                    <table>
+                        <thead><tr><th>Nombre</th><th>Servidor</th><th>Usuario</th><th>Estado</th><th>Sincronizaciones</th><th></th></tr></thead>
+                        <tbody id="rcServerRows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============ Syncs ============ -->
+            <div class="rc-section">
+                <h2 class="sectionTitle">Sincronizaciones</h2>
+                <div class="rc-actions">
+                    <button type="button" id="rcNewSync" class="rc-btn primary">+ Nueva sincronización</button>
+                    <span id="rcServerTime" class="rc-muted"></span>
+                </div>
+                <div id="rcSyncStatus" class="rc-status"></div>
+
+                <!-- Editor -->
+                <div id="rcEditor" class="rc-panel rc-hidden">
+                    <h2 id="rcEditorTitle" style="margin-top:0">Nueva sincronización</h2>
+
+                    <div class="rc-step">
+                        <h3><b>1</b>Credencial y bibliotecas a comparar</h3>
+                        <div class="rc-grid">
+                            <label class="rc-field"><span>Credencial (servidor remoto)</span><select class="rc-input" id="edServer"></select></label>
+                            <label class="rc-field"><span>Biblioteca local</span><select class="rc-input" id="edLocal"></select></label>
+                            <label class="rc-field"><span>Biblioteca remota</span><select class="rc-input" id="edRemote"></select></label>
+                            <label class="rc-field"><span>Nombre (opcional)</span><input class="rc-input" type="text" id="edName" placeholder="Se genera automáticamente" /></label>
+                        </div>
+                    </div>
+
+                    <div class="rc-step">
+                        <h3><b>2</b>Dónde descargar</h3>
+                        <div class="rc-grid">
+                            <label class="rc-check" style="min-width:11em"><input type="radio" name="edDest" value="Library" id="edDestLibrary" checked /> En la biblioteca</label>
+                            <label class="rc-field"><span>Carpeta de la biblioteca</span><select class="rc-input" id="edLibFolder"></select></label>
+                        </div>
+                        <div class="rc-grid" style="margin-top:.5em">
+                            <label class="rc-check" style="min-width:11em"><input type="radio" name="edDest" value="Custom" id="edDestCustom" /> En otra carpeta</label>
+                            <label class="rc-field"><span>Ruta absoluta en el servidor</span><input class="rc-input" type="text" id="edCustomPath" placeholder="/media/descargas" /></label>
+                        </div>
+                        <div class="rc-muted" id="edDestHint" style="margin-top:.5em"></div>
+                    </div>
+
+                    <div class="rc-step">
+                        <h3><b>3</b>Horarios</h3>
+                        <div class="rc-sub">Comparación</div>
+                        <div class="rc-grid">
+                            <label class="rc-check"><input type="checkbox" id="edCompareEnabled" checked /> Comparar automáticamente</label>
+                            <div class="rc-days" id="edCompareDays"></div>
+                            <label class="rc-field rc-narrow"><span>a las</span><input class="rc-input" type="time" id="edCompareTime" value="03:00" /></label>
+                        </div>
+                        <div class="rc-sub">Descargas</div>
+                        <div class="rc-grid">
+                            <div class="rc-days" id="edDownloadDays"></div>
+                            <label class="rc-field rc-narrow"><span>desde</span><input class="rc-input" type="time" id="edDownloadStart" value="03:00" /></label>
+                            <label class="rc-field rc-narrow"><span>hasta</span><input class="rc-input" type="time" id="edDownloadEnd" value="06:00" /></label>
+                        </div>
+                    </div>
+
+                    <div class="rc-step">
+                        <h3><b>4</b>Tipo de diferencias</h3>
+                        <div class="rc-grid" id="edStatuses"></div>
+                    </div>
+
+                    <div class="rc-step">
+                        <h3><b>5</b>Filtro</h3>
+                        <div class="rc-grid">
+                            <label class="rc-field"><span>Texto (título, artista, álbum, archivo)</span><input class="rc-input" type="text" id="edText" /></label>
+                            <label class="rc-field rc-narrow"><span>Año desde</span><input class="rc-input" type="number" id="edYearFrom" style="width:7em" /></label>
+                            <label class="rc-field rc-narrow"><span>Año hasta</span><input class="rc-input" type="number" id="edYearTo" style="width:7em" /></label>
+                            <label class="rc-field rc-narrow" id="edMinHeightWrap"><span>Resolución mínima (remoto)</span>
+                                <select class="rc-input" id="edMinHeight">
+                                    <option value="">Cualquiera</option>
+                                    <option value="480">480p</option>
+                                    <option value="720">720p</option>
+                                    <option value="1080">1080p</option>
+                                    <option value="2160">4K (2160p)</option>
+                                </select></label>
+                        </div>
+                        <div class="rc-grid" style="margin-top:.4em">
+                            <label class="rc-check"><input type="checkbox" id="edOnlyBetter" /> En "Diferentes", solo si el remoto es mejor</label>
+                            <label class="rc-check" id="edLosslessWrap"><input type="checkbox" id="edLossless" /> Solo sin pérdida (FLAC, ALAC…)</label>
+                        </div>
+                    </div>
+
+                    <div class="rc-step">
+                        <h3><b>6</b>Aceptar</h3>
+                        <label class="rc-check"><input type="checkbox" id="edAutoQueue" /> Encolar automáticamente todo lo que cumpla tipo y filtro tras cada comparación</label>
+                        <div class="rc-muted">Si no, tú eliges en "Ver" qué marcar para descargar. Lo marcado se descarga en la franja de descargas.</div>
+                        <div class="rc-actions">
+                            <button type="button" id="edSave" class="rc-btn primary">Guardar sincronización</button>
+                            <button type="button" id="edCancel" class="rc-btn">Cancelar</button>
+                            <span id="edStatus" class="rc-status"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="rcSyncList"></div>
+
+                <!-- View -->
+                <div id="rcView" class="rc-panel rc-hidden">
+                    <div class="rc-actions" style="margin-top:0">
+                        <h2 id="rcViewTitle" style="margin:0;flex:1"></h2>
+                        <button type="button" id="rcViewClose" class="rc-btn">Cerrar</button>
+                    </div>
+                    <div id="rcViewInfo" class="rc-muted"></div>
+                    <div class="rc-tabs" id="rcTabs"></div>
+                    <div class="rc-grid">
+                        <label class="rc-field"><span>Buscar en la lista</span><input class="rc-input" type="search" id="rcSearch" /></label>
+                        <button type="button" id="rcEnqueue" class="rc-btn primary">Marcar para descargar</button>
+                    </div>
+                    <div id="rcViewStatus" class="rc-status"></div>
+                    <div class="rc-table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th><input type="checkbox" id="rcSelectAll" title="Seleccionar todo lo visible" /></th>
+                                <th>Título</th>
+                                <th>Local</th>
+                                <th>Remoto</th>
+                                <th>Diferencias</th>
+                                <th>Estado</th>
+                            </tr>
+                            </thead>
+                            <tbody id="rcRows"></tbody>
+                        </table>
+                    </div>
+                    <div class="rc-actions">
+                        <span id="rcShown" class="rc-muted"></span>
+                        <button type="button" id="rcMore" class="rc-btn rc-hidden">Mostrar más</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ Queue ============ -->
+            <div class="rc-section">
+                <h2 class="sectionTitle">Cola de transferencias</h2>
+                <div class="rc-actions">
+                    <button type="button" id="rcPause" class="rc-btn">Pausar</button>
+                    <button type="button" id="rcRunAll" class="rc-btn">Ejecutar toda la cola ahora</button>
+                    <button type="button" id="rcClear" class="rc-btn">Limpiar terminados</button>
+                    <span id="rcQueueSummary" class="rc-muted"></span>
+                </div>
+                <div class="rc-table-wrap">
+                    <table>
+                        <thead>
+                        <tr><th>Elemento</th><th>Sincronización</th><th>Acción</th><th>Estado</th><th>Progreso</th><th>Destino</th><th></th></tr>
+                        </thead>
+                        <tbody id="rcQueueRows"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top:1em">
+                    <label class="rc-check"><input type="checkbox" id="rcKeepBackup" /> Al reemplazar, conservar el archivo antiguo como <code>.bak</code></label>
+                </div>
+                <div>
+                    <label class="rc-check"><input type="checkbox" id="rcScanAfter" /> Escanear las bibliotecas cuando la cola termine</label>
+                </div>
+                <div style="margin-top:1em">
+                    <div class="rc-muted">Carpetas alternativas que se tienen en cuenta al comparar (lo que haya en ellas no cuenta como "falta"):</div>
+                    <div id="rcAltPaths"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            const page = document.querySelector('#remoteComparePage');
+            const $ = (sel) => page.querySelector(sel);
+            const PAGE_SIZE = 300;
+
+            const STATUS_INFO = {
+                OnlyRemote: { label: 'Solo en remoto', hint: 'no lo tienes' },
+                Different: { label: 'Diferentes', hint: 'lo tienes, pero distinto' },
+                InAlternatePath: { label: 'En carpeta alternativa', hint: 'ya descargado fuera de la biblioteca' },
+                Same: { label: 'Iguales', hint: 'idénticos' },
+                OnlyLocal: { label: 'Solo en local', hint: 'solo consulta' }
+            };
+            const STATUS_ORDER = ['OnlyRemote', 'Different', 'InAlternatePath', 'Same', 'OnlyLocal'];
+            const ACTION_LABELS = { Download: 'Descargar', Replace: 'Reemplazar' };
+            const STATE_LABELS = { Queued: 'En cola', Running: 'Descargando', Completed: 'Completado', Failed: 'Error', Cancelled: 'Cancelado' };
+            const DAYS = [
+                { key: 'Monday', label: 'L', name: 'Lunes' }, { key: 'Tuesday', label: 'M', name: 'Martes' },
+                { key: 'Wednesday', label: 'X', name: 'Miércoles' }, { key: 'Thursday', label: 'J', name: 'Jueves' },
+                { key: 'Friday', label: 'V', name: 'Viernes' }, { key: 'Saturday', label: 'S', name: 'Sábado' },
+                { key: 'Sunday', label: 'D', name: 'Domingo' }
+            ];
+
+            const state = {
+                status: null,
+                servers: [],
+                editingServerId: null,
+                pendingServerDelete: null,
+                localLibs: [],
+                remoteLibs: [],
+                syncs: null,
+                editingId: null,
+                view: null,          // { sync, entries }
+                tab: null,
+                selected: new Set(),
+                limit: PAGE_SIZE,
+                paused: false,
+                pendingDelete: null,
+                pollTimer: null
+            };
+
+            // ------------------------------------------------------------ helpers
+
+            function esc(value) {
+                return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            }
+
+            async function api(method, path, body) {
+                const res = await fetch(ApiClient.getUrl(path), {
+                    method,
+                    headers: {
+                        'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"',
+                        'Content-Type': 'application/json'
+                    },
+                    body: body === undefined ? undefined : JSON.stringify(body)
+                });
+                if (!res.ok) {
+                    let msg = res.status + ' ' + res.statusText;
+                    try { const data = await res.json(); msg = data.Error || data.title || msg; } catch (e) { /* ignore */ }
+                    throw new Error(msg);
+                }
+                return res.status === 204 ? null : res.json();
+            }
+
+            function setStatus(el, text, kind) {
+                el.className = 'rc-status' + (kind ? ' rc-' + kind : '');
+                el.textContent = text;
+            }
+
+            function fmtSize(bytes) {
+                if (!bytes) return '?';
+                const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+                let i = 0;
+                while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
+                return bytes.toFixed(i > 1 ? 1 : 0) + ' ' + units[i];
+            }
+
+            // Server local times come without timezone ("2026-12-06T03:00:00"): show them as they are.
+            function fmtServerTime(value, withSeconds) {
+                const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/.exec(value || '');
+                if (!m) return '';
+                const d = new Date(+m[1], +m[2] - 1, +m[3]);
+                const day = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+                return day + ' ' + m[4] + ':' + m[5] + (withSeconds ? ':' + m[6] : '');
+            }
+
+            function fmtDays(days) {
+                if (!days || !days.length) return 'ningún día';
+                if (days.length === 7) return 'todos los días';
+                return DAYS.filter(d => days.includes(d.key)).map(d => d.label).join(' ');
+            }
+
+            function localLink(id) {
+                return ApiClient.serverAddress() + '/web/#/details?id=' + encodeURIComponent(id) + '&serverId=' + encodeURIComponent(ApiClient.serverId());
+            }
+
+            function remoteLink(id) {
+                const sv = state.view && serverById(state.view.sync.RemoteServerId);
+                if (!sv) return null;
+                const base = sv.Url.replace(/\/+$/, '');
+                return base + '/web/#/details?id=' + encodeURIComponent(id) + (sv.ServerId ? '&serverId=' + encodeURIComponent(sv.ServerId) : '');
+            }
+
+            function titleHtml(entry) {
+                const item = entry.Remote || entry.Local;
+                const href = entry.Remote ? remoteLink(entry.Remote.Id) : localLink(entry.Local.Id);
+                let main;
+                if (item.Type === 'Audio') {
+                    const track = item.TrackNumber ? String(item.TrackNumber).padStart(2, '0') + '. ' : '';
+                    main = esc(track + item.Name) + '</a><div class="rc-muted">' + esc((item.AlbumArtist || item.Artist || '') + ' — ' + (item.Album || '')) + '</div>';
+                } else {
+                    const hasYear = item.Year && !String(item.Name).endsWith('(' + item.Year + ')');
+                    main = esc(item.Name) + (hasYear ? ' <span class="rc-muted">(' + item.Year + ')</span>' : '') + '</a>';
+                }
+                let links = '<div>';
+                if (entry.Local) links += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(localLink(entry.Local.Id)) + '" title="Abrir en este servidor">↗ Local</a>';
+                if (entry.Remote && remoteLink(entry.Remote.Id)) links += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(remoteLink(entry.Remote.Id)) + '" title="Abrir en el servidor remoto">↗ Remoto</a>';
+                links += '</div>';
+                return '<a class="rc-title" target="_blank" rel="noopener" href="' + esc(href || '#') + '">' + main + links;
+            }
+
+            function mediaInfo(item) {
+                if (!item) return '<span class="rc-muted">—</span>';
+                const parts = [];
+                if (item.Height) parts.push(item.Width + 'x' + item.Height);
+                if (item.VideoCodec) parts.push(item.VideoCodec);
+                if (item.AudioCodec) parts.push(item.AudioCodec);
+                if (item.Bitrate) parts.push(Math.round(item.Bitrate / 1000) + ' kbps');
+                parts.push(fmtSize(item.Size));
+                return '<div>' + esc(parts.join(' · ')) + '</div><div class="rc-muted" title="' + esc(item.Path) + '">' + esc(item.FileName || '') + '</div>';
+            }
+
+            function daysHtml(containerId) {
+                $(containerId).innerHTML = DAYS.map(d =>
+                    '<button type="button" class="rc-day on" data-day="' + d.key + '" title="' + d.name + '">' + d.label + '</button>').join('');
+            }
+
+            function getDays(containerId) {
+                return [...$(containerId).querySelectorAll('.rc-day.on')].map(b => b.dataset.day);
+            }
+
+            function setDays(containerId, days) {
+                $(containerId).querySelectorAll('.rc-day').forEach(b => b.classList.toggle('on', days.includes(b.dataset.day)));
+            }
+
+            // ------------------------------------------------------------ connection
+
+            async function loadStatus() {
+                try {
+                    const s = await api('GET', 'RemoteCompare/Status');
+                    state.status = s;
+                    $('#rcKeepBackup').checked = s.KeepBackupOnReplace;
+                    $('#rcScanAfter').checked = s.ScanLibraryAfterTransfers;
+                    renderAltPaths(s.AlternatePaths || []);
+                    await loadServers();
+                } catch (e) {
+                    setStatus($('#rcServerStatus'), e.message, 'error');
+                }
+            }
+
+            // ------------------------------------------------------------ credentials
+
+            async function loadServers() {
+                state.servers = await api('GET', 'RemoteCompare/Servers');
+                renderServers();
+            }
+
+            function serverById(id) {
+                return state.servers.find(x => x.Id === id);
+            }
+
+            function renderServers() {
+                $('#rcServerRows').innerHTML = state.servers.map(sv =>
+                    '<tr>' +
+                    '<td>' + esc(sv.Name) + '</td>' +
+                    '<td><a class="rc-link" target="_blank" rel="noopener" href="' + esc(sv.Url) + '">' + esc(sv.Url) + '</a>' +
+                    (sv.ServerName ? '<div class="rc-muted">' + esc(sv.ServerName) + '</div>' : '') + '</td>' +
+                    '<td>' + esc(sv.Username) + '</td>' +
+                    '<td>' + (sv.LoggedIn ? '<span class="rc-ok">Sesión iniciada</span>' : '<span class="rc-muted">Sin sesión</span>') + '</td>' +
+                    '<td>' + sv.UsedBy + '</td>' +
+                    '<td style="white-space:nowrap">' +
+                    '<button class="rc-btn small" data-sv-op="test" data-id="' + sv.Id + '">Probar</button> ' +
+                    '<button class="rc-btn small" data-sv-op="edit" data-id="' + sv.Id + '">Editar</button> ' +
+                    '<button class="rc-btn small danger" data-sv-op="delete" data-id="' + sv.Id + '"' + (sv.UsedBy ? ' disabled title="Está en uso por alguna sincronización"' : '') + '>' +
+                    (state.pendingServerDelete === sv.Id ? '¿Seguro? Pulsa otra vez' : 'Eliminar') + '</button>' +
+                    '</td></tr>').join('') ||
+                    '<tr><td colspan="6" class="rc-muted">No hay credenciales. Crea una con "+ Nueva credencial".</td></tr>';
+            }
+
+            function openServerForm(sv) {
+                state.editingServerId = sv ? sv.Id : null;
+                $('#rcServerFormTitle').textContent = sv ? 'Editar: ' + sv.Name : 'Nueva credencial';
+                $('#svName').value = sv ? sv.Name : '';
+                $('#svUrl').value = sv ? sv.Url : '';
+                $('#svUser').value = sv ? sv.Username : '';
+                $('#svPassword').value = '';
+                $('#svPassword').placeholder = sv && sv.HasPassword ? '(sin cambios)' : '';
+                setStatus($('#svStatus'), '');
+                $('#rcServerForm').classList.remove('rc-hidden');
+                $('#svUrl').focus();
+            }
+
+            async function saveServer() {
+                const body = { Name: $('#svName').value, Url: $('#svUrl').value, Username: $('#svUser').value, Password: $('#svPassword').value };
+                setStatus($('#svStatus'), 'Probando inicio de sesión…');
+                try {
+                    const r = state.editingServerId
+                        ? await api('PUT', 'RemoteCompare/Servers/' + state.editingServerId, body)
+                        : await api('POST', 'RemoteCompare/Servers', body);
+                    $('#rcServerForm').classList.add('rc-hidden');
+                    setStatus($('#rcServerStatus'), 'Credencial "' + r.Name + '" guardada' + (r.ServerName ? ' (servidor ' + r.ServerName + ')' : ''), 'ok');
+                    await loadServers();
+                    refreshSyncs();
+                } catch (e) {
+                    setStatus($('#svStatus'), e.message, 'error');
+                }
+            }
+
+            async function serverOp(op, id) {
+                const sv = serverById(id);
+                try {
+                    if (op === 'edit') {
+                        openServerForm(sv);
+                        return;
+                    }
+                    if (op === 'test') {
+                        setStatus($('#rcServerStatus'), 'Probando "' + sv.Name + '"…');
+                        const r = await api('POST', 'RemoteCompare/Servers/' + id + '/Test');
+                        setStatus($('#rcServerStatus'), '"' + sv.Name + '": inicio de sesión correcto' + (r.ServerName ? ' (' + r.ServerName + ')' : ''), 'ok');
+                    } else if (op === 'delete') {
+                        if (state.pendingServerDelete !== id) {
+                            state.pendingServerDelete = id;
+                            renderServers();
+                            setTimeout(() => { if (state.pendingServerDelete === id) { state.pendingServerDelete = null; renderServers(); } }, 5000);
+                            return;
+                        }
+                        state.pendingServerDelete = null;
+                        await api('DELETE', 'RemoteCompare/Servers/' + id);
+                        setStatus($('#rcServerStatus'), 'Credencial "' + sv.Name + '" eliminada', 'ok');
+                    }
+                } catch (e) {
+                    setStatus($('#rcServerStatus'), e.message, 'error');
+                }
+                loadServers();
+            }
+
+            async function saveSettings() {
+                await api('POST', 'RemoteCompare/Settings', {
+                    KeepBackupOnReplace: $('#rcKeepBackup').checked,
+                    ScanLibraryAfterTransfers: $('#rcScanAfter').checked
+                });
+            }
+
+            async function loadLibraries(serverId) {
+                const libs = await api('GET', 'RemoteCompare/Libraries' + (serverId ? '?serverId=' + encodeURIComponent(serverId) : ''));
+                state.localLibs = libs.Local;
+                state.remoteLibs = libs.Remote;
+            }
+
+            function renderAltPaths(paths) {
+                $('#rcAltPaths').innerHTML = paths.map(p =>
+                    '<span class="rc-chip">' + esc(p) + '<button class="rc-btn small" data-alt="' + esc(p) + '" title="Dejar de tener en cuenta">✕</button></span>').join('') ||
+                    '<span class="rc-muted">Ninguna (se añaden al crear sincronizaciones con destino "otra carpeta")</span>';
+            }
+
+            // ------------------------------------------------------------ editor
+
+            async function openEditor(sync) {
+                if (!state.servers.length) {
+                    setStatus($('#rcSyncStatus'), 'Crea primero una credencial de servidor remoto', 'error');
+                    return;
+                }
+                state.editingId = sync ? sync.Id : null;
+                $('#rcEditorTitle').textContent = sync ? 'Editar: ' + sync.Name : 'Nueva sincronización';
+                $('#edServer').innerHTML = state.servers.map(sv =>
+                    '<option value="' + esc(sv.Id) + '">' + esc(sv.Name) + ' (' + esc(sv.Username) + ')</option>').join('');
+                if (sync) $('#edServer').value = sync.RemoteServerId;
+                $('#rcEditor').classList.remove('rc-hidden');
+                await reloadEditorLibraries();
+                $('#edLocal').innerHTML = state.localLibs.map(l =>
+                    '<option value="' + esc(l.Id) + '">' + esc(l.Name) + ' (' + (l.CollectionType === 'music' ? 'música' : 'películas') + ')</option>').join('');
+                if (sync) $('#edLocal').value = sync.LocalLibraryId;
+                onLocalChanged(sync);
+
+                $('#edName').value = sync ? sync.Name : '';
+                const custom = !!sync && sync.DestinationType === 'Custom';
+                $('#edDestLibrary').checked = !custom;
+                $('#edDestCustom').checked = custom;
+                $('#edCustomPath').value = custom ? sync.DestinationPath : '';
+                if (sync && !custom) $('#edLibFolder').value = sync.DestinationPath;
+
+                $('#edCompareEnabled').checked = sync ? sync.CompareEnabled : true;
+                setDays('#edCompareDays', sync ? sync.CompareDays : DAYS.map(d => d.key));
+                $('#edCompareTime').value = sync ? sync.CompareTime : '03:00';
+                setDays('#edDownloadDays', sync ? sync.DownloadDays : DAYS.map(d => d.key));
+                $('#edDownloadStart').value = sync ? sync.DownloadStart : '03:00';
+                $('#edDownloadEnd').value = sync ? sync.DownloadEnd : '06:00';
+
+                const statuses = sync ? sync.Statuses : ['OnlyRemote'];
+                $('#edStatuses').innerHTML = STATUS_ORDER.map(k =>
+                    '<label class="rc-check"><input type="checkbox" value="' + k + '"' + (statuses.includes(k) ? ' checked' : '') + '> ' +
+                    STATUS_INFO[k].label + ' <span class="rc-muted">(' + STATUS_INFO[k].hint + ')</span></label>').join('');
+
+                const f = sync ? sync.Filter : {};
+                $('#edText').value = f.Text || '';
+                $('#edYearFrom').value = f.YearFrom || '';
+                $('#edYearTo').value = f.YearTo || '';
+                $('#edMinHeight').value = f.MinHeight || '';
+                $('#edOnlyBetter').checked = !!f.OnlyRemoteBetter;
+                $('#edLossless').checked = !!f.LosslessOnly;
+                $('#edAutoQueue').checked = sync ? sync.AutoQueue : false;
+
+                updateDestination();
+                $('#rcEditor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            async function reloadEditorLibraries() {
+                setStatus($('#edStatus'), 'Cargando bibliotecas…');
+                try {
+                    await loadLibraries($('#edServer').value);
+                    setStatus($('#edStatus'), '');
+                } catch (e) {
+                    state.remoteLibs = [];
+                    setStatus($('#edStatus'), 'No se pudieron cargar las bibliotecas remotas: ' + e.message, 'error');
+                }
+            }
+
+            function onLocalChanged(sync) {
+                const local = state.localLibs.find(l => l.Id === $('#edLocal').value);
+                const remotes = state.remoteLibs.filter(r => !local || r.CollectionType === local.CollectionType);
+                $('#edRemote').innerHTML = remotes.map(r => '<option value="' + esc(r.Id) + '">' + esc(r.Name) + '</option>').join('') ||
+                    '<option value="">(no hay bibliotecas remotas de este tipo)</option>';
+                if (sync) $('#edRemote').value = sync.RemoteLibraryId;
+                $('#edLibFolder').innerHTML = (local ? local.Locations : []).map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('');
+                const isMusic = !!local && local.CollectionType === 'music';
+                $('#edMinHeightWrap').classList.toggle('rc-hidden', isMusic);
+                $('#edLosslessWrap').classList.toggle('rc-hidden', !isMusic);
+            }
+
+            function updateDestination() {
+                const custom = $('#edDestCustom').checked;
+                $('#edLibFolder').disabled = custom;
+                $('#edDestHint').textContent = custom
+                    ? 'Todo se descarga en esa carpeta (Película (Año)/ o Artista/Álbum/). La biblioteca no se toca.'
+                    : 'Lo que falte se descarga en la biblioteca; lo "Diferente" o "Igual" reemplaza tu archivo local.';
+            }
+
+            async function saveSync() {
+                const custom = $('#edDestCustom').checked;
+                const num = (id) => { const v = parseInt($(id).value, 10); return isNaN(v) ? null : v; };
+                const body = {
+                    Name: $('#edName').value,
+                    RemoteServerId: $('#edServer').value,
+                    LocalLibraryId: $('#edLocal').value,
+                    RemoteLibraryId: $('#edRemote').value,
+                    DestinationType: custom ? 'Custom' : 'Library',
+                    DestinationPath: custom ? $('#edCustomPath').value.trim() : $('#edLibFolder').value,
+                    CompareEnabled: $('#edCompareEnabled').checked,
+                    CompareDays: getDays('#edCompareDays'),
+                    CompareTime: $('#edCompareTime').value,
+                    DownloadDays: getDays('#edDownloadDays'),
+                    DownloadStart: $('#edDownloadStart').value,
+                    DownloadEnd: $('#edDownloadEnd').value,
+                    Statuses: [...$('#edStatuses').querySelectorAll('input:checked')].map(i => i.value),
+                    Filter: {
+                        Text: $('#edText').value,
+                        YearFrom: num('#edYearFrom'),
+                        YearTo: num('#edYearTo'),
+                        MinHeight: num('#edMinHeight'),
+                        OnlyRemoteBetter: $('#edOnlyBetter').checked,
+                        LosslessOnly: $('#edLossless').checked
+                    },
+                    AutoQueue: $('#edAutoQueue').checked
+                };
+                if (custom && !body.DestinationPath.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(body.DestinationPath)) {
+                    setStatus($('#edStatus'), 'Escribe una ruta absoluta (por ejemplo /media/descargas)', 'error');
+                    return;
+                }
+                if (!body.Statuses.length) {
+                    setStatus($('#edStatus'), 'Elige al menos un tipo de diferencia', 'error');
+                    return;
+                }
+                setStatus($('#edStatus'), 'Guardando…');
+                try {
+                    const isNew = !state.editingId;
+                    const saved = isNew
+                        ? await api('POST', 'RemoteCompare/Syncs', body)
+                        : await api('PUT', 'RemoteCompare/Syncs/' + state.editingId, body);
+                    $('#rcEditor').classList.add('rc-hidden');
+                    setStatus($('#rcSyncStatus'), 'Sincronización "' + saved.Name + '" guardada' + (isNew ? '. Comparando por primera vez…' : ''), 'ok');
+                    if (isNew) await api('POST', 'RemoteCompare/Syncs/' + saved.Id + '/Compare');
+                    await refreshSyncs();
+                    loadStatus();
+                } catch (e) {
+                    setStatus($('#edStatus'), e.message, 'error');
+                }
+            }
+
+            // ------------------------------------------------------------ sync list
+
+            async function refreshSyncs() {
+                try {
+                    state.syncs = await api('GET', 'RemoteCompare/Syncs');
+                    renderSyncs();
+                } catch (e) {
+                    setStatus($('#rcSyncStatus'), e.message, 'error');
+                }
+            }
+
+            function filterSummary(s) {
+                const f = s.Filter;
+                const parts = [];
+                if (f.Text) parts.push('texto "' + esc(f.Text) + '"');
+                if (f.YearFrom || f.YearTo) parts.push('años ' + (f.YearFrom || '…') + '–' + (f.YearTo || '…'));
+                if (f.MinHeight) parts.push('≥ ' + f.MinHeight + 'p');
+                if (f.OnlyRemoteBetter) parts.push('remoto mejor');
+                if (f.LosslessOnly) parts.push('sin pérdida');
+                return parts.length ? parts.join(' · ') : '<span class="rc-muted">sin filtro</span>';
+            }
+
+            function credentialLabel(id) {
+                const sv = serverById(id);
+                return sv
+                    ? esc(sv.Name) + ' <span class="rc-muted">(' + esc(sv.Username) + ' @ ' + esc(sv.Url) + ')</span>'
+                    : '<span class="rc-error">credencial no encontrada</span>';
+            }
+
+            function renderSyncs() {
+                const data = state.syncs;
+                $('#rcServerTime').textContent = 'Hora del servidor: ' + fmtServerTime(data.ServerTime, true) + ' (los horarios usan esta hora)';
+                $('#rcSyncList').innerHTML = data.Syncs.map(({ Sync: s, Status: st, DownloadWindowOpen: open, NextDownloadWindow: nextDl, NextCompare: nextCmp, Queued: queued, Running: running }) => {
+                    const matching = st.Matching || {};
+                    const total = Object.values(matching).reduce((a, b) => a + b, 0);
+                    let last = st.Checking ? '<span class="rc-state-Running">Comparando…</span>'
+                        : st.LastCheck ? new Date(st.LastCheck).toLocaleString() + ' · <b>' + total + '</b> elementos (' +
+                            STATUS_ORDER.filter(k => s.Statuses.includes(k)).map(k => STATUS_INFO[k].label.toLowerCase() + ': ' + (matching[k] || 0)).join(', ') + ')' +
+                            (st.AutoQueued ? ' · ' + st.AutoQueued + ' encolados automáticamente' : '')
+                        : '<span class="rc-muted">Aún no comparada</span>';
+                    if (st.LastError) last += '<div class="rc-error">' + esc(st.LastError) + '</div>';
+                    const dest = s.DestinationType === 'Custom'
+                        ? 'Otra carpeta: <code>' + esc(s.DestinationPath) + '</code>'
+                        : 'Biblioteca: <code>' + esc(s.DestinationPath) + '</code>';
+                    const compare = s.CompareEnabled
+                        ? fmtDays(s.CompareDays) + ' a las ' + esc(s.CompareTime) + (nextCmp ? ' <span class="rc-muted">· próxima: ' + fmtServerTime(nextCmp) + '</span>' : '')
+                        : '<span class="rc-muted">solo manual</span>';
+                    const download = fmtDays(s.DownloadDays) + ' de ' + esc(s.DownloadStart) + ' a ' + esc(s.DownloadEnd) +
+                        (open ? ' <span class="rc-open">● franja abierta</span>' : nextDl ? ' <span class="rc-muted">· próxima: ' + fmtServerTime(nextDl) + '</span>' : '');
+                    const types = STATUS_ORDER.filter(k => s.Statuses.includes(k)).map(k => '<span class="rc-pill">' + STATUS_INFO[k].label + '</span>').join('');
+                    return '<div class="rc-card">' +
+                        '<div class="rc-card-title">' + esc(s.Name) + '</div>' +
+                        '<div class="rc-muted">' + esc(s.LocalName) + ' ↔ ' + esc(s.RemoteName) + ' · ' + (s.CollectionType === 'music' ? 'música' : 'películas') + '</div>' +
+                        '<dl>' +
+                        '<dt>Credencial</dt><dd>' + credentialLabel(s.RemoteServerId) + '</dd>' +
+                        '<dt>Destino</dt><dd>' + dest + '</dd>' +
+                        '<dt>Comparación</dt><dd>' + compare + '</dd>' +
+                        '<dt>Descargas</dt><dd>' + download + '</dd>' +
+                        '<dt>Tipos</dt><dd>' + types + '</dd>' +
+                        '<dt>Filtro</dt><dd>' + filterSummary(s) + (s.AutoQueue ? ' · <b>encolado automático</b>' : '') + '</dd>' +
+                        '<dt>Última comparación</dt><dd>' + last + '</dd>' +
+                        '<dt>En cola</dt><dd>' + queued + (running ? ' · <span class="rc-state-Running">descargando</span>' : '') + '</dd>' +
+                        '</dl>' +
+                        '<div class="rc-actions" style="margin-bottom:0">' +
+                        '<button class="rc-btn small primary" data-sync-op="compare" data-id="' + s.Id + '"' + (st.Checking ? ' disabled' : '') + '>Comparar ahora</button>' +
+                        '<button class="rc-btn small" data-sync-op="download" data-id="' + s.Id + '"' + (queued ? '' : ' disabled') + ' title="Descargar ya lo encolado, sin esperar a la franja">Descargar ahora' + (queued ? ' (' + queued + ')' : '') + '</button>' +
+                        '<button class="rc-btn small" data-sync-op="view" data-id="' + s.Id + '"' + (st.LastCheck && !st.LastError ? '' : ' disabled') + '>Ver</button>' +
+                        '<button class="rc-btn small" data-sync-op="edit" data-id="' + s.Id + '">Editar</button>' +
+                        '<button class="rc-btn small danger" data-sync-op="delete" data-id="' + s.Id + '">' + (state.pendingDelete === s.Id ? '¿Seguro? Pulsa otra vez' : 'Eliminar') + '</button>' +
+                        '</div></div>';
+                }).join('') || '<div class="rc-muted">No hay sincronizaciones. Pulsa "+ Nueva sincronización".</div>';
+            }
+
+            async function syncOp(op, id) {
+                const item = state.syncs.Syncs.find(x => x.Sync.Id === id);
+                try {
+                    if (op === 'compare') {
+                        await api('POST', 'RemoteCompare/Syncs/' + id + '/Compare');
+                    } else if (op === 'download') {
+                        await api('POST', 'RemoteCompare/Syncs/' + id + '/DownloadNow');
+                    } else if (op === 'edit') {
+                        openEditor(item.Sync);
+                    } else if (op === 'view') {
+                        await openView(item.Sync, true);
+                    } else if (op === 'delete') {
+                        // Two-step confirmation without browser dialogs.
+                        if (state.pendingDelete !== id) {
+                            state.pendingDelete = id;
+                            renderSyncs();
+                            setTimeout(() => { if (state.pendingDelete === id) { state.pendingDelete = null; renderSyncs(); } }, 5000);
+                            return;
+                        }
+                        state.pendingDelete = null;
+                        await api('DELETE', 'RemoteCompare/Syncs/' + id);
+                        if (state.view && state.view.sync.Id === id) closeView();
+                        setStatus($('#rcSyncStatus'), 'Sincronización "' + item.Sync.Name + '" eliminada', 'ok');
+                    }
+                } catch (e) {
+                    setStatus($('#rcSyncStatus'), e.message, 'error');
+                }
+                refreshSyncs();
+                refreshQueue();
+            }
+
+            // ------------------------------------------------------------ view
+
+            async function openView(sync, fresh) {
+                const entries = await api('GET', 'RemoteCompare/Syncs/' + sync.Id + '/View');
+                const keep = !fresh && state.view && state.view.sync.Id === sync.Id;
+                state.view = { sync, entries };
+                if (!keep) {
+                    state.selected.clear();
+                    state.limit = PAGE_SIZE;
+                    const counts = countByStatus();
+                    state.tab = STATUS_ORDER.find(k => sync.Statuses.includes(k) && counts[k]) || STATUS_ORDER.find(k => sync.Statuses.includes(k));
+                    $('#rcSearch').value = '';
+                    setStatus($('#rcViewStatus'), '');
+                }
+                $('#rcViewTitle').textContent = 'Ver: ' + sync.Name;
+                $('#rcView').classList.remove('rc-hidden');
+                renderView();
+                if (!keep) $('#rcView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function closeView() {
+                state.view = null;
+                $('#rcView').classList.add('rc-hidden');
+            }
+
+            function countByStatus() {
+                const counts = {};
+                for (const v of state.view.entries) counts[v.Entry.Status] = (counts[v.Entry.Status] || 0) + 1;
+                return counts;
+            }
+
+            function entryKey(v) {
+                return (v.Entry.Remote ? v.Entry.Remote.Id : '') + '|' + (v.Entry.Local ? v.Entry.Local.Id : '');
+            }
+
+            function visibleEntries() {
+                const q = $('#rcSearch').value.trim().toLowerCase();
+                return state.view.entries.filter(v => {
+                    if (v.Entry.Status !== state.tab) return false;
+                    if (!q) return true;
+                    const m = v.Entry.Remote || v.Entry.Local;
+                    return [m.Name, m.Album, m.AlbumArtist, m.Artist, m.FileName, m.Year].some(x => x && String(x).toLowerCase().includes(q));
+                });
+            }
+
+            function isSelectable(v) {
+                return !!v.Action && !!v.Entry.Remote && v.QueueState !== 'Queued' && v.QueueState !== 'Running';
+            }
+
+            function renderView() {
+                const sync = state.view.sync;
+                const counts = countByStatus();
+                $('#rcViewInfo').innerHTML = 'Resultado de la última comparación con el tipo y filtro de esta sincronización. ' +
+                    'Lo que marques se descargará ' + (sync.DestinationType === 'Custom' ? 'en <code>' + esc(sync.DestinationPath) + '</code>' : 'en la biblioteca') +
+                    ' de ' + esc(sync.DownloadStart) + ' a ' + esc(sync.DownloadEnd) + ' (' + fmtDays(sync.DownloadDays) + '), o al pulsar "Descargar ahora".';
+                $('#rcTabs').innerHTML = STATUS_ORDER.filter(k => sync.Statuses.includes(k)).map(k =>
+                    '<button type="button" class="rc-tab' + (k === state.tab ? ' active' : '') + '" data-tab="' + k + '">' +
+                    STATUS_INFO[k].label + ' (' + (counts[k] || 0) + ')</button>').join('');
+
+                const visible = visibleEntries();
+                const shown = visible.slice(0, state.limit);
+                $('#rcRows').innerHTML = shown.map(v => {
+                    const e = v.Entry;
+                    const key = entryKey(v);
+                    let diffs = e.Differences.map(esc).join('<br>');
+                    if (e.RemoteIsBetter) diffs = '<div class="rc-better">Remoto mejor</div>' + diffs;
+                    if (e.AlternatePath) diffs += (diffs ? '<br>' : '') + '<span class="rc-alt" title="' + esc(e.AlternatePath) + '">Copia en: ' + esc(e.AlternatePath) + '</span>';
+                    const st = v.QueueState
+                        ? '<span class="rc-state-' + v.QueueState + '">' + STATE_LABELS[v.QueueState] + '</span>'
+                        : v.Action ? '<span class="rc-muted">' + ACTION_LABELS[v.Action] + '</span>' : '<span class="rc-muted">—</span>';
+                    return '<tr>' +
+                        '<td>' + (isSelectable(v) ? '<input type="checkbox" class="rc-sel" data-key="' + esc(key) + '"' + (state.selected.has(key) ? ' checked' : '') + '>' : '') + '</td>' +
+                        '<td>' + titleHtml(e) + '</td>' +
+                        '<td>' + mediaInfo(e.Local) + '</td>' +
+                        '<td>' + mediaInfo(e.Remote) + '</td>' +
+                        '<td>' + diffs + '</td>' +
+                        '<td>' + st + '</td>' +
+                        '</tr>';
+                }).join('') || '<tr><td colspan="6" class="rc-muted">Nada en esta pestaña</td></tr>';
+
+                const selectable = visible.filter(isSelectable);
+                $('#rcSelectAll').style.visibility = selectable.length ? '' : 'hidden';
+                $('#rcSelectAll').checked = selectable.length > 0 && selectable.every(v => state.selected.has(entryKey(v)));
+                $('#rcShown').textContent = 'Mostrando ' + shown.length + ' de ' + visible.length;
+                $('#rcMore').classList.toggle('rc-hidden', visible.length <= shown.length);
+                $('#rcEnqueue').classList.toggle('rc-hidden', !visible.some(v => v.Action));
+                updateSelectedCount();
+            }
+
+            function updateSelectedCount() {
+                const n = visibleEntries().filter(v => state.selected.has(entryKey(v))).length;
+                $('#rcEnqueue').textContent = 'Marcar para descargar' + (n ? ' (' + n + ')' : '');
+                $('#rcEnqueue').disabled = n === 0;
+            }
+
+            async function enqueueSelected() {
+                const chosen = visibleEntries().filter(v => state.selected.has(entryKey(v)) && isSelectable(v));
+                if (!chosen.length) return;
+                setStatus($('#rcViewStatus'), 'Añadiendo ' + chosen.length + ' elementos a la cola…');
+                try {
+                    const r = await api('POST', 'RemoteCompare/Syncs/' + state.view.sync.Id + '/Enqueue', {
+                        Items: chosen.map(v => ({ RemoteItemId: v.Entry.Remote.Id, LocalItemId: v.Entry.Local ? v.Entry.Local.Id : null, Status: v.Entry.Status }))
+                    });
+                    for (const v of chosen) state.selected.delete(entryKey(v));
+                    let msg = r.Queued + ' elementos marcados para descargar';
+                    if (r.Errors.length) msg += ' · ' + r.Errors.length + ' errores: ' + r.Errors.slice(0, 3).join(' | ');
+                    setStatus($('#rcViewStatus'), msg, r.Errors.length ? 'error' : 'ok');
+                    await openView(state.view.sync, false);
+                    refreshSyncs();
+                    refreshQueue();
+                } catch (e) {
+                    setStatus($('#rcViewStatus'), e.message, 'error');
+                }
+            }
+
+            // ------------------------------------------------------------ queue
+
+            async function refreshQueue() {
+                try {
+                    const q = await api('GET', 'RemoteCompare/Queue');
+                    state.paused = q.Paused;
+                    $('#rcPause').textContent = q.Paused ? 'Reanudar' : 'Pausar';
+                    const syncNames = {};
+                    if (state.syncs) for (const x of state.syncs.Syncs) syncNames[x.Sync.Id] = x.Sync.Name;
+                    const jobs = q.Jobs.map(x => Object.assign({}, x.Job, { WaitingForWindow: x.WaitingForWindow }));
+                    const pending = jobs.filter(j => j.State === 'Queued').length;
+                    const waiting = jobs.filter(j => j.WaitingForWindow).length;
+                    const running = jobs.find(j => j.State === 'Running');
+                    $('#rcQueueSummary').textContent = (q.Paused ? 'En pausa · ' : '') + pending + ' en cola' +
+                        (waiting ? ' (' + waiting + ' esperando su franja)' : '') +
+                        (running ? ' · descargando: ' + running.DisplayName : '');
+
+                    const firstQueued = jobs.findIndex(j => j.State === 'Queued');
+                    $('#rcQueueRows').innerHTML = jobs.map((j, index) => {
+                        const pct = j.TotalBytes ? Math.min(100, (j.DownloadedBytes / j.TotalBytes) * 100) : 0;
+                        let progress = '';
+                        if (j.State === 'Running') {
+                            progress = '<div class="rc-progress"><div style="width:' + pct.toFixed(1) + '%"></div></div>' +
+                                '<div class="rc-muted">' + fmtSize(j.DownloadedBytes) + ' / ' + fmtSize(j.TotalBytes) +
+                                (j.BytesPerSecond ? ' · ' + fmtSize(j.BytesPerSecond) + '/s' : '') + '</div>';
+                        } else if (j.State === 'Completed') {
+                            progress = fmtSize(j.DownloadedBytes);
+                        } else if (j.TotalBytes) {
+                            progress = '<span class="rc-muted">' + fmtSize(j.TotalBytes) + '</span>';
+                        }
+                        const b = [];
+                        if (j.State === 'Queued') {
+                            b.push('<button class="rc-btn small" data-op="up" data-id="' + j.Id + '" title="Subir">▲</button>');
+                            b.push('<button class="rc-btn small" data-op="down" data-id="' + j.Id + '" title="Bajar">▼</button>');
+                            if (j.WaitingForWindow || q.Paused || index !== firstQueued) {
+                                b.push('<button class="rc-btn small" data-op="runnow" data-id="' + j.Id + '" title="Ejecutar en cuanto termine la transferencia actual, ignorando la franja">Ejecutar ahora</button>');
+                            }
+                        }
+                        if (j.State === 'Queued' || j.State === 'Running') b.push('<button class="rc-btn small" data-op="cancel" data-id="' + j.Id + '">Cancelar</button>');
+                        if (j.State === 'Failed' || j.State === 'Cancelled') b.push('<button class="rc-btn small" data-op="retry" data-id="' + j.Id + '">Reintentar</button>');
+                        if (j.State !== 'Running') b.push('<button class="rc-btn small" data-op="remove" data-id="' + j.Id + '">Quitar</button>');
+                        return '<tr>' +
+                            '<td>' + esc(j.DisplayName) + '</td>' +
+                            '<td class="rc-muted">' + (j.SyncId ? esc(syncNames[j.SyncId] || '(eliminada)') : 'manual') + '</td>' +
+                            '<td>' + ACTION_LABELS[j.Action] + '</td>' +
+                            '<td class="rc-state-' + j.State + '">' + (j.WaitingForWindow ? 'Esperando franja' : STATE_LABELS[j.State]) +
+                            (j.RunNow && j.State === 'Queued' ? '<div class="rc-muted">forzado</div>' : '') +
+                            (j.Error ? '<div class="rc-muted">' + esc(j.Error) + '</div>' : '') + '</td>' +
+                            '<td>' + progress + '</td>' +
+                            '<td class="rc-muted" title="' + esc(j.TargetPath) + '">' + esc(j.TargetPath) + '</td>' +
+                            '<td style="white-space:nowrap">' + b.join(' ') + '</td>' +
+                            '</tr>';
+                    }).join('') || '<tr><td colspan="7" class="rc-muted">La cola está vacía</td></tr>';
+                } catch (e) {
+                    $('#rcQueueSummary').textContent = e.message;
+                }
+            }
+
+            async function queueOp(op, id) {
+                const paths = {
+                    up: ['POST', 'RemoteCompare/Queue/' + id + '/Move?delta=-1'],
+                    down: ['POST', 'RemoteCompare/Queue/' + id + '/Move?delta=1'],
+                    cancel: ['POST', 'RemoteCompare/Queue/' + id + '/Cancel'],
+                    retry: ['POST', 'RemoteCompare/Queue/' + id + '/Retry'],
+                    remove: ['DELETE', 'RemoteCompare/Queue/' + id],
+                    runnow: ['POST', 'RemoteCompare/Queue/' + id + '/RunNow']
+                };
+                try {
+                    await api(paths[op][0], paths[op][1]);
+                } catch (e) {
+                    $('#rcQueueSummary').textContent = e.message;
+                }
+                refreshQueue();
+                refreshSyncs();
+            }
+
+            // ------------------------------------------------------------ events
+
+            daysHtml('#edCompareDays');
+            daysHtml('#edDownloadDays');
+
+            $('#rcNewServer').addEventListener('click', () => openServerForm(null));
+            $('#svSave').addEventListener('click', saveServer);
+            $('#svCancel').addEventListener('click', () => $('#rcServerForm').classList.add('rc-hidden'));
+            $('#rcServerRows').addEventListener('click', (ev) => {
+                const btn = ev.target.closest('[data-sv-op]');
+                if (btn && !btn.disabled) serverOp(btn.dataset.svOp, btn.dataset.id);
+            });
+            $('#edServer').addEventListener('change', async () => {
+                await reloadEditorLibraries();
+                onLocalChanged(null);
+            });
+            $('#rcKeepBackup').addEventListener('change', saveSettings);
+            $('#rcScanAfter').addEventListener('change', saveSettings);
+
+            $('#rcNewSync').addEventListener('click', () => openEditor(null));
+            $('#edLocal').addEventListener('change', () => onLocalChanged(null));
+            $('#edDestLibrary').addEventListener('change', updateDestination);
+            $('#edDestCustom').addEventListener('change', updateDestination);
+            $('#edCustomPath').addEventListener('focus', () => { $('#edDestCustom').checked = true; updateDestination(); });
+            $('#edSave').addEventListener('click', saveSync);
+            $('#edCancel').addEventListener('click', () => $('#rcEditor').classList.add('rc-hidden'));
+            $('#rcEditor').addEventListener('click', (ev) => {
+                const day = ev.target.closest('.rc-day');
+                if (day) day.classList.toggle('on');
+            });
+
+            $('#rcSyncList').addEventListener('click', (ev) => {
+                const btn = ev.target.closest('[data-sync-op]');
+                if (btn && !btn.disabled) syncOp(btn.dataset.syncOp, btn.dataset.id);
+            });
+
+            $('#rcViewClose').addEventListener('click', closeView);
+            $('#rcTabs').addEventListener('click', (ev) => {
+                const tab = ev.target.closest('[data-tab]');
+                if (!tab) return;
+                state.tab = tab.dataset.tab;
+                state.limit = PAGE_SIZE;
+                renderView();
+            });
+            $('#rcSearch').addEventListener('input', () => { state.limit = PAGE_SIZE; renderView(); });
+            $('#rcMore').addEventListener('click', () => { state.limit += PAGE_SIZE; renderView(); });
+            $('#rcEnqueue').addEventListener('click', enqueueSelected);
+            $('#rcRows').addEventListener('change', (ev) => {
+                if (!ev.target.classList.contains('rc-sel')) return;
+                if (ev.target.checked) state.selected.add(ev.target.dataset.key);
+                else state.selected.delete(ev.target.dataset.key);
+                updateSelectedCount();
+                $('#rcSelectAll').checked = visibleEntries().filter(isSelectable).every(v => state.selected.has(entryKey(v)));
+            });
+            $('#rcSelectAll').addEventListener('change', (ev) => {
+                for (const v of visibleEntries().filter(isSelectable)) {
+                    if (ev.target.checked) state.selected.add(entryKey(v));
+                    else state.selected.delete(entryKey(v));
+                }
+                renderView();
+            });
+
+            $('#rcPause').addEventListener('click', async () => {
+                await api('POST', state.paused ? 'RemoteCompare/Queue/Resume' : 'RemoteCompare/Queue/Pause');
+                refreshQueue();
+            });
+            $('#rcRunAll').addEventListener('click', async () => {
+                await api('POST', 'RemoteCompare/Queue/RunAllNow');
+                refreshQueue();
+            });
+            $('#rcClear').addEventListener('click', async () => {
+                await api('POST', 'RemoteCompare/Queue/ClearFinished');
+                refreshQueue();
+            });
+            $('#rcQueueRows').addEventListener('click', (ev) => {
+                const btn = ev.target.closest('[data-op]');
+                if (btn) queueOp(btn.dataset.op, btn.dataset.id);
+            });
+            $('#rcAltPaths').addEventListener('click', async (ev) => {
+                const btn = ev.target.closest('[data-alt]');
+                if (!btn) return;
+                await api('POST', 'RemoteCompare/AlternatePaths/Remove', { Path: btn.dataset.alt });
+                loadStatus();
+            });
+
+            page.addEventListener('pageshow', () => {
+                loadStatus().then(refreshSyncs).then(refreshQueue);
+                clearInterval(state.pollTimer);
+                state.pollTimer = setInterval(() => {
+                    refreshSyncs();
+                    refreshQueue();
+                }, 3000);
+            });
+            page.addEventListener('pagehide', () => clearInterval(state.pollTimer));
+        })();
+    </script>
+</div>
+</body>
+</html>

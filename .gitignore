@@ -1,0 +1,9 @@
+bin/
+obj/
+dist/
+*.user
+
+# Local files not related to the plugin
+/.claude/
+/docker-compose.yml
+/jellyfin-cinema.css
