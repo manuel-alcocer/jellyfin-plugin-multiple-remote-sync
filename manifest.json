@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.2.0.0",
+        "changelog": "## [1.2.0](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/compare/v1.1.0...v1.2.0) (2026-12-06)\n\n### Features\n\n* mosaic layout with posters and covers in the sync view ([3901975](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/commit/3901975d8fd921a3a3e797012a6d431e534331ca))",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/releases/download/v1.2.0/multiple-remote-sync_1.2.0.0.zip",
+        "checksum": "66f2a1fadbff3d8097a85b3dce48b9d9",
+        "timestamp": "2026-12-06T20:27:02Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "## [1.1.0](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/compare/v1.0.4...v1.1.0) (2026-12-06)\n\n### Features\n\n* English and Spanish user interface ([10c8de8](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/commit/10c8de8d3e7b438a79f8fcbea22b0d641d0a64f6))\n\n### Bug Fixes\n\n* stop duplicating schedule days and difference kinds on every restart ([a767799](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/commit/a76779938e7d1acc24678bfbc45b0268cf1e4734))",
         "targetAbi": "12.0.0.0",
