@@ -204,6 +204,7 @@ public class RemoteJellyfinClient
             Year = GetInt(item, "ProductionYear"),
             Album = GetString(item, "Album"),
             AlbumArtist = GetString(item, "AlbumArtist"),
+            AlbumId = GetString(item, "AlbumId"),
             TrackNumber = GetInt(item, "IndexNumber"),
             DiscNumber = GetInt(item, "ParentIndexNumber"),
             Path = GetString(item, "Path"),
@@ -215,6 +216,12 @@ public class RemoteJellyfinClient
             && artists.GetArrayLength() > 0)
         {
             entry.Artist = artists[0].GetString();
+        }
+
+        if (item.TryGetProperty("AlbumArtists", out var albumArtists) && albumArtists.ValueKind == JsonValueKind.Array
+            && albumArtists.GetArrayLength() > 0 && albumArtists[0].ValueKind == JsonValueKind.Object)
+        {
+            entry.AlbumArtistId = GetString(albumArtists[0], "Id");
         }
 
         if (item.TryGetProperty("ProviderIds", out var providers) && providers.ValueKind == JsonValueKind.Object)

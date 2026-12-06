@@ -21,6 +21,12 @@ public class MediaEntry
 
     public string? Artist { get; set; }
 
+    /// <summary>Id of the album item on its server (to open the album page).</summary>
+    public string? AlbumId { get; set; }
+
+    /// <summary>Id of the album artist item on its server (to open the artist page).</summary>
+    public string? AlbumArtistId { get; set; }
+
     public int? TrackNumber { get; set; }
 
     public int? DiscNumber { get; set; }

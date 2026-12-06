@@ -1,0 +1,205 @@
+# Manual de Multiple Remote Sync
+
+*[English version](MANUAL.en.md)*
+
+Multiple Remote Sync es un plugin de Jellyfin que compara tus bibliotecas de **películas** y **música**
+con las de otros servidores Jellyfin, te enseña qué te falta o qué tienes distinto y descarga lo que
+elijas mediante una cola que trabaja en las horas que tú decidas.
+
+- [Instalación](#instalación)
+- [Conceptos](#conceptos)
+- [1. Credenciales](#1-credenciales)
+- [2. Crear una sincronización](#2-crear-una-sincronización)
+- [3. La tarjeta de cada sincronización](#3-la-tarjeta-de-cada-sincronización)
+- [4. Ver resultados y marcar para descargar](#4-ver-resultados-y-marcar-para-descargar)
+- [5. La cola de transferencias](#5-la-cola-de-transferencias)
+- [Cómo se comparan los elementos](#cómo-se-comparan-los-elementos)
+- [Dónde se guardan los archivos](#dónde-se-guardan-los-archivos)
+- [Preguntas frecuentes](#preguntas-frecuentes)
+
+## Instalación
+
+Necesitas **Jellyfin 12.x** y una cuenta de administrador.
+
+**Desde el repositorio de plugins (recomendado)**
+
+1. *Panel de control → Plugins → Repositorios → +* y añade:
+   `https://raw.githubusercontent.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/main/manifest.json`
+2. En *Catálogo*, instala **Multiple Remote Sync** y reinicia Jellyfin.
+
+**A mano**
+
+Descarga `multiple-remote-sync_<versión>.zip` de las
+[releases](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/releases),
+descomprímelo en `<config de jellyfin>/plugins/MultipleRemoteSync_<versión>/` y reinicia Jellyfin.
+
+El plugin aparece en el menú lateral del panel como **Multiple Remote Sync**.
+
+> **Zona horaria:** los horarios usan la hora del servidor. La imagen Docker oficial de Jellyfin
+> funciona en UTC salvo que definas `TZ` (por ejemplo `TZ=Europe/Madrid`).
+
+## Conceptos
+
+| Concepto | Qué es |
+|---|---|
+| **Credencial** | URL, usuario y contraseña de otro servidor Jellyfin. |
+| **Sincronización** | Qué bibliotecas comparar, dónde descargar, cuándo comparar y descargar, qué diferencias interesan y con qué filtro. Puedes tener tantas como quieras mientras se diferencien en algo. |
+| **Comparación** | Lee las bibliotecas de ambos lados y clasifica cada elemento. |
+| **Cola** | Lista de descargas pendientes. Se descarga de una en una y solo dentro de la franja de la sincronización (o cuando tú lo fuerzas). |
+
+## 1. Credenciales
+
+![Credenciales](images/01-credentials.png)
+
+Pulsa **+ Nueva credencial** y escribe nombre, URL del servidor remoto, usuario y contraseña.
+Al guardar se comprueba el inicio de sesión.
+
+- No hace falta clave de API: se inicia sesión como un usuario normal.
+- El usuario remoto necesita el permiso **Permitir la descarga de medios**.
+- La contraseña se guarda en la configuración del plugin para volver a iniciar sesión si la sesión caduca.
+- **Probar** comprueba de nuevo el acceso. No se puede eliminar una credencial que usa alguna sincronización.
+
+## 2. Crear una sincronización
+
+Pulsa **+ Nueva sincronización**. El formulario tiene seis pasos:
+
+![Editor de sincronización](images/02-editor.png)
+
+**1 · Credencial y bibliotecas**
+
+- Elige la credencial y el **tipo** (películas o música).
+- Marca **una o varias bibliotecas locales** y **una o varias remotas** de ese tipo. Se juntan todas
+  las de cada lado y se comparan entre sí:
+  - lo que tengas en *cualquiera* de tus bibliotecas locales cuenta como «ya lo tengo»;
+  - si algo está en varias bibliotecas remotas se propone **una sola vez**, con la mejor copia.
+- El nombre es opcional; si lo dejas vacío se genera a partir de las bibliotecas.
+
+**2 · Dónde descargar**
+
+- **En la biblioteca**: lo que falta se descarga en la carpeta de biblioteca que elijas, y lo
+  «Diferente» o «Igual» **reemplaza** tu archivo local (opcionalmente guardando el viejo como `.bak`).
+- **En otra carpeta**: todo se descarga ahí y tu biblioteca no se toca. Al pulsar el campo se abre
+  un selector de carpetas del servidor:
+
+![Selector de carpetas](images/03-folder-picker.png)
+
+  - **Sugerencias**: `/media`, las carpetas de tus bibliotecas y las carpetas alternativas que ya usas.
+  - Pulsa una carpeta para entrar y **⬆** para subir. También puedes escribir una ruta y pulsar Enter.
+  - **Crear** hace una carpeta nueva dentro de la actual.
+  - **Usar esta carpeta** comprueba que Jellyfin puede escribir ahí antes de aceptarla.
+
+**3 · Horarios**
+
+- **Comparación**: días y hora a la que se compara automáticamente (se puede desactivar).
+- **Descargas**: días y franja *desde–hasta*. Si «hasta» es anterior a «desde», la franja acaba al día
+  siguiente (por ejemplo, 23:00–06:00).
+
+**4 · Tipo de diferencias** que te interesan:
+
+| Tipo | Significado |
+|---|---|
+| Solo en remoto | No lo tienes. |
+| Diferentes | Lo tienes, pero el archivo es distinto (resolución, códec, bitrate, tamaño…). |
+| En carpeta alternativa | Ya está descargado en una carpeta que no es de la biblioteca. |
+| Iguales | Lo tienes idéntico. |
+| Solo en local | Solo lo tienes tú (solo consulta, no se descarga nada). |
+
+**5 · Filtro**: texto (título, artista, álbum, archivo), rango de años, resolución mínima (películas),
+solo sin pérdida (música) y, en «Diferentes», solo si el remoto es mejor.
+
+**6 · Aceptar**: si marcas *Encolar automáticamente*, tras cada comparación se encola todo lo que
+cumpla tipo y filtro. Si no, eliges tú en **Ver** qué descargar.
+
+Al guardar una sincronización nueva se lanza la primera comparación.
+
+## 3. La tarjeta de cada sincronización
+
+![Tarjeta de sincronización](images/04-sync-card.png)
+
+Cada sincronización muestra su resumen (credencial, destino, próximos horarios, tipos, filtro,
+resultado de la última comparación y elementos en cola) y estos botones:
+
+| Botón | Acción |
+|---|---|
+| **Comparar ahora** | Lanza la comparación sin esperar al horario. |
+| **Descargar ahora** | Descarga ya lo que esta sincronización tiene en cola, sin esperar a la franja. |
+| **Ver** | Abre el resultado de la última comparación. |
+| **Editar** | Cambia cualquier parámetro. |
+| **Eliminar** | Pide confirmación con un segundo clic; quita también lo que tenga en cola. |
+
+## 4. Ver resultados y marcar para descargar
+
+Arriba están las **pestañas** con cada tipo de diferencia y su número de elementos, la barra de
+letras **Todo # A … Z** y un buscador.
+
+- Sin letra pulsada se ve todo, en páginas de 100. Pulsando una letra solo se ve lo que empieza por
+  ella (los acentos no cuentan; números y símbolos van en `#`). Las letras sin elementos aparecen apagadas.
+- Cada elemento tiene enlaces **↗ Local** y **↗ Remoto** que abren su ficha en otra pestaña, para
+  revisarlo antes de marcarlo.
+- Marca lo que quieras y pulsa **Marcar para descargar**. Lo marcado se mantiene aunque cambies de
+  página, de letra o de modo; el botón indica cuántos elementos llevas marcados en la pestaña.
+
+### Música: álbumes, artistas o canciones
+
+En las sincronizaciones de música, **Ver por** permite elegir cómo agrupar (por defecto **Álbumes**):
+
+![Vista por álbumes](images/05-view-albums.png)
+
+- **Álbumes**: una fila por álbum con artista, año, número de canciones y resumen de calidad. Marcar
+  el álbum marca todas sus canciones; con **▸** se despliega para marcar o desmarcar canciones
+  sueltas. Si solo hay algunas marcadas, la casilla del álbum queda a medias.
+- **Artistas**: una fila por artista que se despliega en sus álbumes, y cada álbum en sus canciones.
+
+![Vista por artistas](images/06-view-artists.png)
+
+- **Canciones**: la lista completa de canciones, una por fila.
+
+![Vista por canciones](images/07-view-songs.png)
+
+En *Álbumes* la letra es la del nombre del álbum; en *Artistas* y *Canciones*, la del artista.
+
+## 5. La cola de transferencias
+
+![Cola](images/08-queue.png)
+
+- Se descarga **un elemento cada vez**. Lo encolado por una sincronización espera a su franja
+  (*Esperando franja*).
+- Por elemento: **▲ ▼** para reordenar, **Ejecutar ahora** (ignora la franja), **Cancelar**,
+  **Reintentar** (si falló) y **Quitar**.
+- Generales: **Pausar/Reanudar**, **Ejecutar toda la cola ahora** y **Limpiar terminados**.
+- *Al reemplazar, conservar el archivo antiguo como .bak*: guarda el archivo que se sustituye.
+- *Escanear las bibliotecas cuando la cola termine*: Jellyfin detecta lo descargado al acabar.
+- **Carpetas alternativas**: las carpetas de destino «otra carpeta» se recuerdan y se revisan al
+  comparar (por nombre y tamaño de archivo). Lo que haya en ellas sale como *En carpeta alternativa*
+  y no se vuelve a descargar automáticamente. La ✕ deja de tenerla en cuenta.
+
+La cola se guarda en disco y sobrevive a los reinicios. Mientras se descarga, el archivo se escribe
+como `*.rcpart` y se mueve a su sitio al terminar.
+
+## Cómo se comparan los elementos
+
+- **Películas**: por id de TMDb, luego IMDb y, si no hay, por título + año.
+- **Música**: por id de MusicBrainz (pista o grabación), luego por artista del álbum + álbum + disco +
+  número de pista y, por último, por artista del álbum + álbum + título.
+- Si coinciden pero cambia resolución, códec, bitrate, contenedor o tamaño, salen como **Diferentes**.
+  Se marca **Remoto mejor** cuando el remoto tiene más resolución, más bitrate o es sin pérdida frente
+  a un archivo con pérdida.
+
+## Dónde se guardan los archivos
+
+- Películas: `<carpeta>/<carpeta de la película en el remoto, o «Nombre (Año)»>/<nombre del archivo remoto>`
+- Música: `<carpeta>/<Artista del álbum>/<Álbum>/<nombre del archivo remoto>`
+
+## Preguntas frecuentes
+
+**Las descargas no empiezan.** Mira si la cola está en pausa, si el elemento está *Esperando franja*
+(usa *Ejecutar ahora* o *Descargar ahora*) y si la hora del servidor es la que esperas (`TZ`).
+
+**Error de permisos al descargar.** El usuario con el que se ejecuta Jellyfin debe poder escribir en
+la carpeta de destino. El selector de carpetas lo comprueba antes de aceptarla.
+
+**«Ya existe una sincronización idéntica».** Dos sincronizaciones deben diferenciarse en algo
+(bibliotecas, destino, horarios, tipos o filtro). El nombre no cuenta.
+
+**Seguridad.** La API del plugin solo la pueden usar administradores. Las contraseñas remotas se
+guardan en el XML de configuración del plugin; protege la carpeta de configuración de Jellyfin.

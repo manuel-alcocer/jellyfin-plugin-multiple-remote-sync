@@ -46,10 +46,42 @@ public class LocalLibraryReader
             IsVirtualItem = false
         };
 
-        return _libraryManager.GetItemList(query)
+        var entries = _libraryManager.GetItemList(query)
             .Where(i => !string.IsNullOrEmpty(i.Path))
             .Select(ToEntry)
             .ToList();
+
+        if (kind == BaseItemKind.Audio)
+        {
+            // Resolve album artist items once per name.
+            var artistIds = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in entries)
+            {
+                var name = entry.AlbumArtist ?? entry.Artist;
+                if (string.IsNullOrEmpty(name))
+                {
+                    continue;
+                }
+
+                if (!artistIds.TryGetValue(name, out var id))
+                {
+                    try
+                    {
+                        id = _libraryManager.GetArtist(name)?.Id.ToString("N");
+                    }
+                    catch (Exception)
+                    {
+                        id = null;
+                    }
+
+                    artistIds[name] = id;
+                }
+
+                entry.AlbumArtistId = id;
+            }
+        }
+
+        return entries;
     }
 
     public BaseItem? GetItem(string id) =>
@@ -77,6 +109,7 @@ public class LocalLibraryReader
             entry.Album = audio.Album;
             entry.AlbumArtist = audio.AlbumArtists?.FirstOrDefault();
             entry.Artist = audio.Artists?.FirstOrDefault();
+            entry.AlbumId = audio.AlbumEntity?.Id.ToString("N");
         }
 
         var source = item.GetMediaSources(false).FirstOrDefault();

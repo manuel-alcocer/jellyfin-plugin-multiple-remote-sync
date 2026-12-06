@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="${VERSION:-1.0.3.0}"
+VERSION="${VERSION:-1.0.4.0}"
 TARGET_ABI="12.0.0.0"
 OUT="dist/MultipleRemoteSync_${VERSION}"
 ZIP="dist/multiple-remote-sync_${VERSION}.zip"

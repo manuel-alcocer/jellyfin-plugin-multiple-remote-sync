@@ -84,6 +84,10 @@
             padding: .3em .6em; background: #292929; border: 1px solid rgba(255,255,255,.15); border-radius: 4px; }
         #multipleRemoteSyncPage .rc-libbox .rc-check { height: 2em; }
         #multipleRemoteSyncPage .rc-grid.rc-top { align-items: flex-start; }
+        #multipleRemoteSyncPage .rc-modes { display: flex; gap: .5em; align-items: center; flex-wrap: wrap; margin: .8em 0 0; }
+        #multipleRemoteSyncPage tr.rc-group > td { background: rgba(255,255,255,.03); }
+        #multipleRemoteSyncPage .rc-toggle { width: 1.6em; height: 1.6em; flex: 0 0 auto; border: 0; border-radius: 4px; cursor: pointer; background: rgba(255,255,255,.1); color: inherit; font: inherit; line-height: 1; }
+        #multipleRemoteSyncPage .rc-toggle:hover { background: rgba(255,255,255,.25); }
         #multipleRemoteSyncPage .rc-letters { display: flex; flex-wrap: wrap; gap: .2em; margin: .2em 0 .8em; }
         #multipleRemoteSyncPage .rc-letter { min-width: 2em; height: 2em; padding: 0 .4em; border: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: .9em;
             background: rgba(255,255,255,.08); color: inherit; }
@@ -268,6 +272,7 @@
                         <button type="button" id="rcViewClose" class="rc-btn">Cerrar</button>
                     </div>
                     <div id="rcViewInfo" class="rc-muted"></div>
+                    <div class="rc-modes rc-hidden" id="rcModes"></div>
                     <div class="rc-tabs" id="rcTabs"></div>
                     <div class="rc-letters" id="rcLetters"></div>
                     <div class="rc-grid">
@@ -365,6 +370,9 @@
                 tab: null,
                 selected: new Set(),
                 letter: null,        // null = all
+                musicMode: 'albums', // albums | artists | songs (music syncs only)
+                expanded: new Set(), // expanded album/artist group keys
+                groupIndex: new Map(),
                 page: 0,
                 paused: false,
                 pendingDelete: null,
@@ -669,8 +677,9 @@
             // Rebuilds the library check lists for the selected type. Keeps the current ticks unless a sync is given.
             function onTypeChanged(sync) {
                 const type = $('#edType').value;
-                const locals = state.localLibs.filter(l => l.CollectionType === type);
-                const remotes = state.remoteLibs.filter(r => r.CollectionType === type);
+                const sortByName = (a, b) => a.Name.localeCompare(b.Name, 'es', { sensitivity: 'base', numeric: true });
+                const locals = state.localLibs.filter(l => l.CollectionType === type).sort(sortByName);
+                const remotes = state.remoteLibs.filter(r => r.CollectionType === type).sort(sortByName);
                 let localSel = sync ? (sync.LocalLibraryIds || []) : checkedIds('#edLocal');
                 let remoteSel = sync ? (sync.RemoteLibraryIds || []) : checkedIds('#edRemote');
                 // A single candidate is ticked by default.
@@ -930,6 +939,8 @@
                     state.selected.clear();
                     state.letter = null;
                     state.page = 0;
+                    state.musicMode = 'albums';
+                    state.expanded.clear();
                     const counts = countByStatus();
                     state.tab = STATUS_ORDER.find(k => sync.Statuses.includes(k) && counts[k]) || STATUS_ORDER.find(k => sync.Statuses.includes(k));
                     $('#rcSearch').value = '';
@@ -978,9 +989,66 @@
                 });
             }
 
-            function visibleEntries() {
+            const MUSIC_MODES = [{ key: 'albums', label: 'Álbumes' }, { key: 'artists', label: 'Artistas' }, { key: 'songs', label: 'Canciones' }];
+            const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+
+            function viewMode() { return state.view.sync.CollectionType === 'music' ? state.musicMode : 'songs'; }
+            function itemOf(v) { return v.Entry.Remote || v.Entry.Local; }
+            function plain(text) { return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+            function initialOf(text) { const c = plain(text).charAt(0).toUpperCase(); return c >= 'A' && c <= 'Z' ? c : '#'; }
+            function artistOf(m) { return m.AlbumArtist || m.Artist || 'Artista desconocido'; }
+            function albumOf(m) { return m.Album || 'Álbum desconocido'; }
+            function byName(a, b) { return collator.compare(plain(a.name), plain(b.name)); }
+
+            function trackOrder(a, b) {
+                const x = itemOf(a), y = itemOf(b);
+                return (x.DiscNumber || 1) - (y.DiscNumber || 1) || (x.TrackNumber || 0) - (y.TrackNumber || 0) || collator.compare(x.Name || '', y.Name || '');
+            }
+
+            function groupAlbums(entries) {
+                const map = new Map();
+                for (const v of entries) {
+                    const m = itemOf(v);
+                    const key = 'al:' + plain(artistOf(m)).toLowerCase() + '|' + plain(albumOf(m)).toLowerCase();
+                    let g = map.get(key);
+                    if (!g) map.set(key, g = { type: 'album', key, name: albumOf(m), artist: artistOf(m), year: null, entries: [] });
+                    g.entries.push(v);
+                    if (m.Year && (!g.year || m.Year < g.year)) g.year = m.Year;
+                }
+                const list = [...map.values()];
+                for (const g of list) g.entries.sort(trackOrder);
+                return list.sort((a, b) => byName(a, b) || collator.compare(a.artist, b.artist));
+            }
+
+            function groupArtists(entries) {
+                const map = new Map();
+                for (const v of entries) {
+                    const m = itemOf(v);
+                    const key = 'ar:' + plain(artistOf(m)).toLowerCase();
+                    let g = map.get(key);
+                    if (!g) map.set(key, g = { type: 'artist', key, name: artistOf(m), entries: [] });
+                    g.entries.push(v);
+                }
+                const list = [...map.values()];
+                for (const g of list) g.albums = groupAlbums(g.entries).sort((a, b) => (a.year || 9999) - (b.year || 9999) || byName(a, b));
+                return list.sort(byName);
+            }
+
+            // Rows of the current mode (tab + search applied, letter not applied).
+            function allUnits() {
                 const list = searchedEntries();
-                return state.letter ? list.filter(v => letterOf(v) === state.letter) : list;
+                switch (viewMode()) {
+                    case 'albums': return groupAlbums(list);
+                    case 'artists': return groupArtists(list);
+                    default: return list.map(v => ({ type: 'song', v, entries: [v] }));
+                }
+            }
+
+            function unitLetter(u) { return u.type === 'song' ? letterOf(u.v) : initialOf(u.name); }
+
+            function visibleUnits() {
+                const list = allUnits();
+                return state.letter ? list.filter(u => unitLetter(u) === state.letter) : list;
             }
 
             function pageEntries(visible) {
@@ -991,7 +1059,7 @@
 
             function renderLetters() {
                 const counts = {};
-                for (const v of searchedEntries()) { const l = letterOf(v); counts[l] = (counts[l] || 0) + 1; }
+                for (const u of allUnits()) { const l = unitLetter(u); counts[l] = (counts[l] || 0) + 1; }
                 if (state.letter && !counts[state.letter]) state.letter = null;
                 $('#rcLetters').innerHTML =
                     '<button type="button" class="rc-letter' + (state.letter ? '' : ' active') + '" data-letter="">Todo</button>' +
@@ -1030,38 +1098,128 @@
                     '<button type="button" class="rc-tab' + (k === state.tab ? ' active' : '') + '" data-tab="' + k + '">' +
                     STATUS_INFO[k].label + ' (' + (counts[k] || 0) + ')</button>').join('');
 
-                renderLetters();
-                const visible = visibleEntries();
-                const { pages, items: shown } = pageEntries(visible);
-                $('#rcRows').innerHTML = shown.map(v => {
-                    const e = v.Entry;
-                    const key = entryKey(v);
-                    let diffs = e.Differences.map(esc).join('<br>');
-                    if (e.RemoteIsBetter) diffs = '<div class="rc-better">Remoto mejor</div>' + diffs;
-                    if (e.AlternatePath) diffs += (diffs ? '<br>' : '') + '<span class="rc-alt" title="' + esc(e.AlternatePath) + '">Copia en: ' + esc(e.AlternatePath) + '</span>';
-                    const st = v.QueueState
-                        ? '<span class="rc-state-' + v.QueueState + '">' + STATE_LABELS[v.QueueState] + '</span>'
-                        : v.Action ? '<span class="rc-muted">' + ACTION_LABELS[v.Action] + '</span>' : '<span class="rc-muted">—</span>';
-                    return '<tr>' +
-                        '<td>' + (isSelectable(v) ? '<input type="checkbox" class="rc-sel" data-key="' + esc(key) + '"' + (state.selected.has(key) ? ' checked' : '') + '>' : '') + '</td>' +
-                        '<td>' + titleHtml(e) + '</td>' +
-                        '<td>' + mediaInfo(e.Local) + '</td>' +
-                        '<td>' + mediaInfo(e.Remote) + '</td>' +
-                        '<td>' + diffs + '</td>' +
-                        '<td>' + st + '</td>' +
-                        '</tr>';
-                }).join('') || '<tr><td colspan="6" class="rc-muted">Nada en esta pestaña</td></tr>';
+                const isMusic = sync.CollectionType === 'music';
+                $('#rcModes').classList.toggle('rc-hidden', !isMusic);
+                $('#rcModes').innerHTML = '<span class="rc-muted">Ver por:</span>' + MUSIC_MODES.map(m =>
+                    '<button type="button" class="rc-tab' + (m.key === state.musicMode ? ' active' : '') + '" data-mode="' + m.key + '">' + m.label + '</button>').join('');
 
-                const selectable = shown.filter(isSelectable);
+                renderLetters();
+                const visible = visibleUnits();
+                const { pages, items: shown } = pageEntries(visible);
+                state.groupIndex = new Map();
+                $('#rcRows').innerHTML = shown.map(u => u.type === 'song' ? songRow(u.v, 0) : groupRows(u, 0)).join('') ||
+                    '<tr><td colspan="6" class="rc-muted">Nada en esta pestaña</td></tr>';
+                for (const cb of document.querySelectorAll('#rcRows input[data-partial]')) cb.indeterminate = true;
+
+                const selectable = shown.flatMap(u => u.entries).filter(isSelectable);
                 $('#rcSelectAll').style.visibility = selectable.length ? '' : 'hidden';
                 $('#rcSelectAll').checked = selectable.length > 0 && selectable.every(v => state.selected.has(entryKey(v)));
+                const noun = { albums: 'álbumes', artists: 'artistas', songs: isMusic ? 'canciones' : 'elementos' }[viewMode()];
                 $('#rcShown').textContent = visible.length
-                    ? 'Mostrando ' + (state.page * PAGE_SIZE + 1) + '–' + (state.page * PAGE_SIZE + shown.length) + ' de ' + visible.length +
+                    ? 'Mostrando ' + (state.page * PAGE_SIZE + 1) + '–' + (state.page * PAGE_SIZE + shown.length) + ' de ' + visible.length + ' ' + noun +
                       (state.letter ? ' (letra ' + state.letter + ')' : '')
                     : '';
                 renderPager(pages);
-                $('#rcEnqueue').classList.toggle('rc-hidden', !visible.some(v => v.Action));
+                $('#rcEnqueue').classList.toggle('rc-hidden', !tabEntries().some(v => v.Action));
                 updateSelectedCount();
+            }
+
+            function stateHtml(v) {
+                return v.QueueState
+                    ? '<span class="rc-state-' + v.QueueState + '">' + STATE_LABELS[v.QueueState] + '</span>'
+                    : v.Action ? '<span class="rc-muted">' + ACTION_LABELS[v.Action] + '</span>' : '<span class="rc-muted">—</span>';
+            }
+
+            function songRow(v, level) {
+                const e = v.Entry;
+                const key = entryKey(v);
+                let diffs = e.Differences.map(esc).join('<br>');
+                if (e.RemoteIsBetter) diffs = '<div class="rc-better">Remoto mejor</div>' + diffs;
+                if (e.AlternatePath) diffs += (diffs ? '<br>' : '') + '<span class="rc-alt" title="' + esc(e.AlternatePath) + '">Copia en: ' + esc(e.AlternatePath) + '</span>';
+                return '<tr>' +
+                    '<td>' + (isSelectable(v) ? '<input type="checkbox" class="rc-sel" data-key="' + esc(key) + '"' + (state.selected.has(key) ? ' checked' : '') + '>' : '') + '</td>' +
+                    '<td><div style="padding-left:' + (level * 2.2) + 'em">' + titleHtml(e) + '</div></td>' +
+                    '<td>' + mediaInfo(e.Local) + '</td>' +
+                    '<td>' + mediaInfo(e.Remote) + '</td>' +
+                    '<td>' + diffs + '</td>' +
+                    '<td>' + stateHtml(v) + '</td>' +
+                    '</tr>';
+            }
+
+            function groupSummary(items) {
+                items = items.filter(Boolean);
+                if (!items.length) return '<span class="rc-muted">—</span>';
+                const formats = [...new Set(items.map(m => String(m.AudioCodec || m.Container || '').toUpperCase()).filter(Boolean))];
+                const kbps = items.map(m => m.Bitrate || 0).filter(b => b > 0);
+                const avg = kbps.length ? Math.round(kbps.reduce((a, b) => a + b, 0) / kbps.length / 1000) + ' kbps' : '';
+                return '<div>' + items.length + ' canc. · ' + esc([formats.join('/'), avg].filter(Boolean).join(' · ')) + '</div>' +
+                    '<div class="rc-muted">' + fmtSize(items.reduce((s, m) => s + (m.Size || 0), 0)) + '</div>';
+            }
+
+            function groupStateHtml(g) {
+                const counts = new Map();
+                for (const v of g.entries) {
+                    const label = v.QueueState ? STATE_LABELS[v.QueueState] : v.Action ? ACTION_LABELS[v.Action] : null;
+                    if (label) counts.set(label, (counts.get(label) || 0) + 1);
+                }
+                return counts.size
+                    ? [...counts].map(([label, n]) => '<div class="rc-muted">' + n + ' · ' + esc(label.toLowerCase()) + '</div>').join('')
+                    : '<span class="rc-muted">—</span>';
+            }
+
+            function groupDiffsHtml(g) {
+                const better = g.entries.filter(v => v.Entry.RemoteIsBetter).length;
+                const alt = g.entries.filter(v => v.Entry.AlternatePath).length;
+                return (better ? '<div class="rc-better">' + better + ' con remoto mejor</div>' : '') +
+                    (alt ? '<div class="rc-alt">' + alt + ' en carpeta alternativa</div>' : '');
+            }
+
+            function groupLinks(g) {
+                const field = g.type === 'album' ? 'AlbumId' : 'AlbumArtistId';
+                const local = g.entries.map(v => v.Entry.Local && v.Entry.Local[field]).find(Boolean);
+                const remote = g.entries.map(v => v.Entry.Remote && v.Entry.Remote[field]).find(Boolean);
+                let html = '<div>';
+                if (local) html += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(localLink(local)) + '" title="Abrir en este servidor">↗ Local</a>';
+                if (remote && remoteLink(remote)) html += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(remoteLink(remote)) + '" title="Abrir en el servidor remoto">↗ Remoto</a>';
+                return html + '</div>';
+            }
+
+            function groupCheckbox(g) {
+                const sel = g.entries.filter(isSelectable);
+                if (!sel.length) return '';
+                const n = sel.filter(v => state.selected.has(entryKey(v))).length;
+                return '<input type="checkbox" class="rc-gsel" data-group="' + esc(g.key) + '"' + (n === sel.length ? ' checked' : '') +
+                    (n > 0 && n < sel.length ? ' data-partial="1"' : '') + ' title="Marcar ' + sel.length + ' canciones">';
+            }
+
+            function groupRows(g, level) {
+                state.groupIndex.set(g.key, g);
+                const open = state.expanded.has(g.key);
+                let title;
+                if (g.type === 'album') {
+                    title = '<b>' + esc(g.name) + '</b>' + (g.year ? ' <span class="rc-muted">(' + g.year + ')</span>' : '') +
+                        (level === 0 ? '<div class="rc-muted">' + esc(g.artist) + '</div>' : '') +
+                        '<div class="rc-muted">' + g.entries.length + (g.entries.length === 1 ? ' canción' : ' canciones') + '</div>';
+                } else {
+                    title = '<b>' + esc(g.name) + '</b><div class="rc-muted">' + g.albums.length + (g.albums.length === 1 ? ' álbum' : ' álbumes') +
+                        ' · ' + g.entries.length + (g.entries.length === 1 ? ' canción' : ' canciones') + '</div>';
+                }
+                let html = '<tr class="rc-group">' +
+                    '<td>' + groupCheckbox(g) + '</td>' +
+                    '<td><div style="display:flex;gap:.5em;align-items:flex-start;padding-left:' + (level * 2.2) + 'em">' +
+                    '<button type="button" class="rc-toggle" data-toggle="' + esc(g.key) + '" title="' + (open ? 'Plegar' : 'Desplegar') + '">' + (open ? '▾' : '▸') + '</button>' +
+                    '<div>' + title + groupLinks(g) + '</div></div></td>' +
+                    '<td>' + groupSummary(g.entries.map(v => v.Entry.Local)) + '</td>' +
+                    '<td>' + groupSummary(g.entries.map(v => v.Entry.Remote)) + '</td>' +
+                    '<td>' + groupDiffsHtml(g) + '</td>' +
+                    '<td>' + groupStateHtml(g) + '</td>' +
+                    '</tr>';
+                if (open) {
+                    html += g.type === 'artist'
+                        ? g.albums.map(a => groupRows(a, level + 1)).join('')
+                        : g.entries.map(v => songRow(v, level + 1)).join('');
+                }
+                return html;
             }
 
             function updateSelectedCount() {
@@ -1249,11 +1407,37 @@
                 if (!ev.target.classList.contains('rc-sel')) return;
                 if (ev.target.checked) state.selected.add(ev.target.dataset.key);
                 else state.selected.delete(ev.target.dataset.key);
-                updateSelectedCount();
-                $('#rcSelectAll').checked = pageEntries(visibleEntries()).items.filter(isSelectable).every(v => state.selected.has(entryKey(v)));
+                renderView();
+            });
+            $('#rcRows').addEventListener('change', (ev) => {
+                if (!ev.target.classList.contains('rc-gsel')) return;
+                const g = state.groupIndex.get(ev.target.dataset.group);
+                if (!g) return;
+                for (const v of g.entries.filter(isSelectable)) {
+                    if (ev.target.checked) state.selected.add(entryKey(v));
+                    else state.selected.delete(entryKey(v));
+                }
+                renderView();
+            });
+            $('#rcRows').addEventListener('click', (ev) => {
+                const t = ev.target.closest('[data-toggle]');
+                if (!t) return;
+                const key = t.dataset.toggle;
+                if (state.expanded.has(key)) state.expanded.delete(key);
+                else state.expanded.add(key);
+                renderView();
+            });
+            $('#rcModes').addEventListener('click', (ev) => {
+                const b = ev.target.closest('[data-mode]');
+                if (!b || b.dataset.mode === state.musicMode) return;
+                state.musicMode = b.dataset.mode;
+                state.letter = null;
+                state.page = 0;
+                state.expanded.clear();
+                renderView();
             });
             $('#rcSelectAll').addEventListener('change', (ev) => {
-                for (const v of pageEntries(visibleEntries()).items.filter(isSelectable)) {
+                for (const v of pageEntries(visibleUnits()).items.flatMap(u => u.entries).filter(isSelectable)) {
                     if (ev.target.checked) state.selected.add(entryKey(v));
                     else state.selected.delete(entryKey(v));
                 }

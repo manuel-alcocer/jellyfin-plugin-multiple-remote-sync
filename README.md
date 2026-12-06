@@ -9,7 +9,7 @@ is missing or different, and bring media over through a scheduled download queue
 - Review the results with links to each item in the local and remote web clients, mark what you
   want, and let the queue download it inside the sync's time window — or right away.
 
-Requires **Jellyfin 12.x**. The UI is in Spanish.
+Requires **Jellyfin 12.x**. The UI is in Spanish; the manual is available in English and Spanish.
 
 ## Installation
 
@@ -27,49 +27,22 @@ Download `multiple-remote-sync_<version>.zip` from the
 
 The plugin page appears in the dashboard side menu as **Multiple Remote Sync**.
 
-## Usage
+## Documentation
 
-1. **Credentials**: add one per remote server / user (name, URL, username, password). The login
-   is tested when saving. The remote user needs the *Allow media downloading* permission.
-2. **New synchronization**:
-   1. credential, type (movies or music) and one or more local and remote libraries of that type.
-      All local libraries are compared as a whole against all remote ones: an item in any local
-      library counts as present, and an item found in several remote libraries is offered once
-      (the best copy),
-   2. destination: the library itself (missing items are downloaded into it and differing items
-      replace the local file) or another folder (everything goes there, the library is untouched),
-   3. schedules: automatic comparison (days + time) and download window (days + from/to; it may
-      cross midnight),
-   4. kinds of differences: only remote, different, in alternate folder, same, only local,
-   5. filter: text, year range, minimum resolution (movies), lossless only (music), "remote is better",
-   6. optionally queue everything that matches automatically after each comparison.
+- 📘 [User manual (English)](docs/MANUAL.en.md)
+- 📗 [Manual de usuario (español)](docs/MANUAL.es.md)
 
-   Any number of syncs can exist as long as they differ in some parameter.
-3. Each sync has **Compare now**, **Download now** (its queued items, ignoring the window),
-   **View**, **Edit** and **Delete**. *View* shows the last comparison with links to open every item
-   in the local or remote web client; tick items and press *Mark for download*.
+![Albums view](docs/images/05-view-albums.png)
 
-## How it works
+Highlights:
 
-- **Matching**: movies by TMDb/IMDb id, then title + year. Music by MusicBrainz track/recording id,
-  then album artist + album + disc + track number, then album artist + album + title.
-  Items that match but differ (resolution, codec, bitrate, container, size) are flagged, and
-  "remote is better" is set for higher resolution, higher bitrate or lossless vs lossy.
-- **Queue**: persistent, one transfer at a time, survives restarts; it can be paused, reordered,
-  cancelled, retried and forced to run now. Files are written as `*.rcpart` and moved into place
-  when complete; replacements can keep the old file as `*.bak`. A library scan is queued when the
-  queue becomes empty.
-- **Alternate folders**: custom destinations are remembered and scanned when comparing (by file
-  name + size); items found there are reported as "in alternate folder" and never downloaded
-  automatically again.
-- **Folder picker**: the "other folder" field opens a server folder browser with suggestions (library folders, alternate folders), lets you create folders and checks Jellyfin can write there.
-- **View**: `# A…Z` letter bar and pages of 100 items; selections are kept across pages and letters.
-- **Destinations**: movies go to `<folder>/<remote movie folder or "Name (Year)">/<remote file name>`,
-  music to `<folder>/<Album Artist>/<Album>/<remote file name>`.
-- **Time zone**: schedules use the server's local time. The official Docker image runs in UTC unless
-  you set `TZ` (e.g. `TZ=Europe/Madrid`).
-- **Security**: the API is admin only. Remote passwords are stored in the plugin configuration XML
-  (needed to log in again when a session expires); protect your Jellyfin config directory.
+- Several local and remote libraries of the same type per sync; duplicates on the remote side are
+  offered once (best copy).
+- Music results can be browsed by **albums** (default), **artists** or **songs**, ticking whole
+  albums or artists or single songs.
+- `# A…Z` letter bar, pagination and links to every item in both web clients.
+- Server folder picker for custom destinations, with write check.
+- Persistent queue with per-sync download windows, run-now, reorder, retry and `.bak` on replace.
 
 ## Building
 
