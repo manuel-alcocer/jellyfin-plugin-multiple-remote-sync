@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.3.0.0",
+        "changelog": "## [1.3.0](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/compare/v1.2.0...v1.3.0) (2026-12-06)\n\n### Features\n\n* show the total size left to download in the queue summary ([41698b1](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/commit/41698b1e8bfc23d11c61b51e68854f367d59dfa7))",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/releases/download/v1.3.0/multiple-remote-sync_1.3.0.0.zip",
+        "checksum": "f3d705bd4f9e91c3a62eb8b3ecc23fec",
+        "timestamp": "2026-12-06T20:36:10Z"
+      },
+      {
         "version": "1.2.0.0",
         "changelog": "## [1.2.0](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/compare/v1.1.0...v1.2.0) (2026-12-06)\n\n### Features\n\n* mosaic layout with posters and covers in the sync view ([3901975](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/commit/3901975d8fd921a3a3e797012a6d431e534331ca))",
         "targetAbi": "12.0.0.0",
