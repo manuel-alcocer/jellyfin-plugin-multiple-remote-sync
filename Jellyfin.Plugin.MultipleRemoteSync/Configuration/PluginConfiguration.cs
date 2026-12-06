@@ -53,9 +53,37 @@ public class PluginConfiguration : BasePluginConfiguration
     public string RemoteServerId { get; set; } = string.Empty;
 
     /// <summary>
-    /// Moves the legacy single-server settings into <see cref="RemoteServers"/>.
+    /// Removes duplicated list items. Versions up to 1.1.x initialized some lists with default values,
+    /// and XmlSerializer appended the stored items to them on every load.
     /// Returns true when something changed.
     /// </summary>
+    public bool RemoveDuplicatedListItems()
+    {
+        var changed = false;
+        foreach (var sync in Syncs)
+        {
+            changed |= Dedupe(sync.CompareDays, l => sync.CompareDays = l);
+            changed |= Dedupe(sync.DownloadDays, l => sync.DownloadDays = l);
+            changed |= Dedupe(sync.Statuses, l => sync.Statuses = l);
+            changed |= Dedupe(sync.LocalLibraryIds, l => sync.LocalLibraryIds = l);
+            changed |= Dedupe(sync.RemoteLibraryIds, l => sync.RemoteLibraryIds = l);
+        }
+
+        return changed;
+    }
+
+    private static bool Dedupe<T>(List<T> list, Action<List<T>> set)
+    {
+        var distinct = list.Distinct().ToList();
+        if (distinct.Count == list.Count)
+        {
+            return false;
+        }
+
+        set(distinct);
+        return true;
+    }
+
     /// <summary>
     /// Moves the single library ids of syncs created before 1.0.3 into the library id lists.
     /// </summary>
@@ -86,6 +114,10 @@ public class PluginConfiguration : BasePluginConfiguration
         return changed;
     }
 
+    /// <summary>
+    /// Moves the legacy single-server settings into <see cref="RemoteServers"/>.
+    /// Returns true when something changed.
+    /// </summary>
     public bool MigrateLegacyServer()
     {
         if (string.IsNullOrWhiteSpace(RemoteUrl))

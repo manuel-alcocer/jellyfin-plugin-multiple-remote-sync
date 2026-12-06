@@ -49,12 +49,13 @@ public class SyncDefinition
     // 3. Schedules (server local time)
     public bool CompareEnabled { get; set; } = true;
 
-    public List<DayOfWeek> CompareDays { get; set; } = AllDays();
+    // Lists start empty: XmlSerializer appends the stored items to any default values.
+    public List<DayOfWeek> CompareDays { get; set; } = [];
 
     /// <summary>"HH:mm": time at which the automatic comparison runs.</summary>
     public string CompareTime { get; set; } = "03:00";
 
-    public List<DayOfWeek> DownloadDays { get; set; } = AllDays();
+    public List<DayOfWeek> DownloadDays { get; set; } = [];
 
     /// <summary>"HH:mm": start of the download window.</summary>
     public string DownloadStart { get; set; } = "03:00";
@@ -63,19 +64,13 @@ public class SyncDefinition
     public string DownloadEnd { get; set; } = "06:00";
 
     // 4. Kind of differences
-    public List<DiffStatus> Statuses { get; set; } = [DiffStatus.OnlyRemote];
+    public List<DiffStatus> Statuses { get; set; } = [];
 
     // 5. Filter
     public SyncFilter Filter { get; set; } = new();
 
     /// <summary>Queue every matching item automatically after each comparison.</summary>
     public bool AutoQueue { get; set; }
-
-    public static List<DayOfWeek> AllDays() =>
-    [
-        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
-        DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
-    ];
 }
 
 public class SyncFilter
