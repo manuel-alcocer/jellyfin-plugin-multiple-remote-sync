@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.RemoteCompare.Models;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Models;
 
 /// <summary>
 /// Credentials of a remote Jellyfin server (normal user login) plus the session obtained with them.

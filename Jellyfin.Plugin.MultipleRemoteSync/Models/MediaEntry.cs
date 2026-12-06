@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.RemoteCompare.Models;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Models;
 
 /// <summary>
 /// Normalized representation of a media file (movie or audio track) on either server.

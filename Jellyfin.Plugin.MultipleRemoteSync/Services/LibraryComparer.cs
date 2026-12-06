@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text;
 using Jellyfin.Data.Enums;
-using Jellyfin.Plugin.RemoteCompare.Models;
+using Jellyfin.Plugin.MultipleRemoteSync.Models;
 
-namespace Jellyfin.Plugin.RemoteCompare.Services;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Services;
 
 /// <summary>
 /// Matches items between the local and the remote library and computes their differences.

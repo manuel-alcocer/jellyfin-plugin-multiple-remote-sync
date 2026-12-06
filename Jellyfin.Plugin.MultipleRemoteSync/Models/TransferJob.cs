@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.RemoteCompare.Models;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Models;
 
 public enum TransferAction
 {

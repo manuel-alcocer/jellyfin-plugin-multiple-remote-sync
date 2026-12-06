@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Jellyfin.Plugin.RemoteCompare.Services;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Services;
 
 /// <summary>
 /// Weekly schedule helpers (server local time). A window whose end is not after its start

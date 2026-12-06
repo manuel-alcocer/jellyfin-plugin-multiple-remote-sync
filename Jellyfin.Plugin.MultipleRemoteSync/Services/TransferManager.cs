@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Jellyfin.Plugin.RemoteCompare.Models;
+using Jellyfin.Plugin.MultipleRemoteSync.Models;
 using MediaBrowser.Controller.Library;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.RemoteCompare.Services;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Services;
 
 /// <summary>
 /// Persistent transfer queue. Jobs are processed one at a time in the background

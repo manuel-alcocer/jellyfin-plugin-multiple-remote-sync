@@ -2,85 +2,85 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>Remote Compare</title>
+    <title>Multiple Remote Sync</title>
 </head>
 <body>
-<div id="remoteComparePage" data-role="page" class="page type-interior pluginConfigurationPage"
+<div id="multipleRemoteSyncPage" data-role="page" class="page type-interior pluginConfigurationPage"
      data-require="emby-input,emby-button,emby-select,emby-checkbox">
     <style>
-        #remoteComparePage .rc-section { margin-bottom: 2.5em; }
-        #remoteComparePage .rc-hidden { display: none !important; }
-        #remoteComparePage .rc-status { margin: .5em 0; opacity: .85; }
-        #remoteComparePage .rc-error { color: #ff6b6b; }
-        #remoteComparePage .rc-ok { color: #6bd66b; }
-        #remoteComparePage .rc-muted { opacity: .6; font-size: .9em; }
-        #remoteComparePage .rc-better { color: #6bd66b; font-weight: bold; }
-        #remoteComparePage .rc-alt { color: #e0b44c; }
-        #remoteComparePage .rc-open { color: #6bd66b; }
+        #multipleRemoteSyncPage .rc-section { margin-bottom: 2.5em; }
+        #multipleRemoteSyncPage .rc-hidden { display: none !important; }
+        #multipleRemoteSyncPage .rc-status { margin: .5em 0; opacity: .85; }
+        #multipleRemoteSyncPage .rc-error { color: #ff6b6b; }
+        #multipleRemoteSyncPage .rc-ok { color: #6bd66b; }
+        #multipleRemoteSyncPage .rc-muted { opacity: .6; font-size: .9em; }
+        #multipleRemoteSyncPage .rc-better { color: #6bd66b; font-weight: bold; }
+        #multipleRemoteSyncPage .rc-alt { color: #e0b44c; }
+        #multipleRemoteSyncPage .rc-open { color: #6bd66b; }
 
         /* Generic form controls (native, same height so everything lines up) */
-        #remoteComparePage .rc-grid { display: flex; flex-wrap: wrap; gap: .8em 1.2em; align-items: flex-end; }
-        #remoteComparePage .rc-field { display: flex; flex-direction: column; gap: .3em; min-width: 200px; flex: 1 1 220px; }
-        #remoteComparePage .rc-field.rc-narrow { flex: 0 0 auto; min-width: 0; }
-        #remoteComparePage .rc-field > span { font-size: .9em; opacity: .8; }
-        #remoteComparePage .rc-input { height: 2.4em; box-sizing: border-box; padding: 0 .6em; background: #292929; color: inherit;
+        #multipleRemoteSyncPage .rc-grid { display: flex; flex-wrap: wrap; gap: .8em 1.2em; align-items: flex-end; }
+        #multipleRemoteSyncPage .rc-field { display: flex; flex-direction: column; gap: .3em; min-width: 200px; flex: 1 1 220px; }
+        #multipleRemoteSyncPage .rc-field.rc-narrow { flex: 0 0 auto; min-width: 0; }
+        #multipleRemoteSyncPage .rc-field > span { font-size: .9em; opacity: .8; }
+        #multipleRemoteSyncPage .rc-input { height: 2.4em; box-sizing: border-box; padding: 0 .6em; background: #292929; color: inherit;
             border: 1px solid rgba(255,255,255,.15); border-radius: 4px; font: inherit; color-scheme: dark; }
-        #remoteComparePage .rc-input:focus { outline: 2px solid #00a4dc; outline-offset: -1px; }
-        #remoteComparePage .rc-input:disabled { opacity: .45; }
-        #remoteComparePage .rc-check { display: inline-flex; align-items: center; gap: .5em; height: 2.4em; cursor: pointer; white-space: nowrap; }
-        #remoteComparePage .rc-check input { width: 1.2em; height: 1.2em; accent-color: #00a4dc; margin: 0; }
-        #remoteComparePage .rc-btn { height: 2.4em; padding: 0 1.1em; border: 0; border-radius: 4px; cursor: pointer; font: inherit;
+        #multipleRemoteSyncPage .rc-input:focus { outline: 2px solid #00a4dc; outline-offset: -1px; }
+        #multipleRemoteSyncPage .rc-input:disabled { opacity: .45; }
+        #multipleRemoteSyncPage .rc-check { display: inline-flex; align-items: center; gap: .5em; height: 2.4em; cursor: pointer; white-space: nowrap; }
+        #multipleRemoteSyncPage .rc-check input { width: 1.2em; height: 1.2em; accent-color: #00a4dc; margin: 0; }
+        #multipleRemoteSyncPage .rc-btn { height: 2.4em; padding: 0 1.1em; border: 0; border-radius: 4px; cursor: pointer; font: inherit;
             background: rgba(255,255,255,.12); color: inherit; white-space: nowrap; }
-        #remoteComparePage .rc-btn:hover { background: rgba(255,255,255,.2); }
-        #remoteComparePage .rc-btn.primary { background: #00a4dc; color: #fff; }
-        #remoteComparePage .rc-btn.primary:hover { background: #0090c2; }
-        #remoteComparePage .rc-btn.danger:hover { background: #b33; }
-        #remoteComparePage .rc-btn:disabled { opacity: .45; cursor: default; }
-        #remoteComparePage .rc-btn.small { height: 2em; padding: 0 .7em; font-size: .9em; }
-        #remoteComparePage .rc-actions { display: flex; gap: .6em; flex-wrap: wrap; align-items: center; margin: .8em 0; }
+        #multipleRemoteSyncPage .rc-btn:hover { background: rgba(255,255,255,.2); }
+        #multipleRemoteSyncPage .rc-btn.primary { background: #00a4dc; color: #fff; }
+        #multipleRemoteSyncPage .rc-btn.primary:hover { background: #0090c2; }
+        #multipleRemoteSyncPage .rc-btn.danger:hover { background: #b33; }
+        #multipleRemoteSyncPage .rc-btn:disabled { opacity: .45; cursor: default; }
+        #multipleRemoteSyncPage .rc-btn.small { height: 2em; padding: 0 .7em; font-size: .9em; }
+        #multipleRemoteSyncPage .rc-actions { display: flex; gap: .6em; flex-wrap: wrap; align-items: center; margin: .8em 0; }
 
         /* Day toggles */
-        #remoteComparePage .rc-days { display: inline-flex; gap: .25em; height: 2.4em; align-items: center; }
-        #remoteComparePage .rc-day { width: 2.1em; height: 2.1em; border-radius: 50%; border: 0; cursor: pointer;
+        #multipleRemoteSyncPage .rc-days { display: inline-flex; gap: .25em; height: 2.4em; align-items: center; }
+        #multipleRemoteSyncPage .rc-day { width: 2.1em; height: 2.1em; border-radius: 50%; border: 0; cursor: pointer;
             background: rgba(255,255,255,.08); color: inherit; font: inherit; font-size: .85em; }
-        #remoteComparePage .rc-day.on { background: #00a4dc; color: #fff; }
+        #multipleRemoteSyncPage .rc-day.on { background: #00a4dc; color: #fff; }
 
         /* Panels (editor and view) */
-        #remoteComparePage .rc-panel { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 1.2em 1.4em; margin: 1em 0; }
-        #remoteComparePage .rc-step { margin-bottom: 1.4em; }
-        #remoteComparePage .rc-step h3 { margin: 0 0 .6em; font-size: 1.05em; font-weight: 600; }
-        #remoteComparePage .rc-step h3 b { display: inline-flex; width: 1.6em; height: 1.6em; border-radius: 50%; background: #00a4dc; color: #fff;
+        #multipleRemoteSyncPage .rc-panel { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 1.2em 1.4em; margin: 1em 0; }
+        #multipleRemoteSyncPage .rc-step { margin-bottom: 1.4em; }
+        #multipleRemoteSyncPage .rc-step h3 { margin: 0 0 .6em; font-size: 1.05em; font-weight: 600; }
+        #multipleRemoteSyncPage .rc-step h3 b { display: inline-flex; width: 1.6em; height: 1.6em; border-radius: 50%; background: #00a4dc; color: #fff;
             align-items: center; justify-content: center; margin-right: .5em; font-size: .85em; }
-        #remoteComparePage .rc-sub { font-size: .9em; opacity: .8; margin: .6em 0 .3em; }
+        #multipleRemoteSyncPage .rc-sub { font-size: .9em; opacity: .8; margin: .6em 0 .3em; }
 
         /* Sync cards */
-        #remoteComparePage .rc-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 1em 1.2em; margin-bottom: .9em; }
-        #remoteComparePage .rc-card-title { font-size: 1.1em; font-weight: 600; }
-        #remoteComparePage .rc-card dl { display: grid; grid-template-columns: max-content 1fr; gap: .25em 1em; margin: .7em 0; font-size: .93em; }
-        #remoteComparePage .rc-card dt { opacity: .6; }
-        #remoteComparePage .rc-card dd { margin: 0; }
-        #remoteComparePage .rc-pill { display: inline-block; padding: .05em .6em; border-radius: 1em; background: rgba(255,255,255,.1); margin: 0 .3em .2em 0; font-size: .9em; }
+        #multipleRemoteSyncPage .rc-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 1em 1.2em; margin-bottom: .9em; }
+        #multipleRemoteSyncPage .rc-card-title { font-size: 1.1em; font-weight: 600; }
+        #multipleRemoteSyncPage .rc-card dl { display: grid; grid-template-columns: max-content 1fr; gap: .25em 1em; margin: .7em 0; font-size: .93em; }
+        #multipleRemoteSyncPage .rc-card dt { opacity: .6; }
+        #multipleRemoteSyncPage .rc-card dd { margin: 0; }
+        #multipleRemoteSyncPage .rc-pill { display: inline-block; padding: .05em .6em; border-radius: 1em; background: rgba(255,255,255,.1); margin: 0 .3em .2em 0; font-size: .9em; }
 
         /* Tables */
-        #remoteComparePage table { width: 100%; border-collapse: collapse; font-size: .9em; }
-        #remoteComparePage th, #remoteComparePage td { text-align: left; padding: .4em .5em; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
-        #remoteComparePage th { position: sticky; top: 0; background: #202020; z-index: 1; }
-        #remoteComparePage .rc-table-wrap { max-height: 65vh; overflow: auto; }
-        #remoteComparePage .rc-tabs { display: flex; gap: .5em; flex-wrap: wrap; margin: .8em 0; }
-        #remoteComparePage .rc-tab { padding: .4em .9em; border-radius: 1em; cursor: pointer; background: rgba(255,255,255,.08); border: 0; color: inherit; font: inherit; }
-        #remoteComparePage .rc-tab.active { background: #00a4dc; color: #fff; }
-        #remoteComparePage a.rc-link { color: #00a4dc; text-decoration: none; white-space: nowrap; font-size: .85em; margin-right: .8em; }
-        #remoteComparePage a.rc-link:hover { text-decoration: underline; }
-        #remoteComparePage a.rc-title { color: inherit; text-decoration: none; }
-        #remoteComparePage a.rc-title:hover { color: #00a4dc; text-decoration: underline; }
-        #remoteComparePage .rc-progress { height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; min-width: 120px; }
-        #remoteComparePage .rc-progress > div { height: 100%; background: #00a4dc; }
-        #remoteComparePage .rc-state-Queued { color: #e0b44c; }
-        #remoteComparePage .rc-state-Running { color: #00a4dc; }
-        #remoteComparePage .rc-state-Completed { color: #6bd66b; }
-        #remoteComparePage .rc-state-Failed { color: #ff6b6b; }
-        #remoteComparePage .rc-state-Cancelled { opacity: .6; }
-        #remoteComparePage .rc-chip { display: inline-flex; align-items: center; gap: .4em; padding: .2em .3em .2em .7em; margin: .2em .4em .2em 0;
+        #multipleRemoteSyncPage table { width: 100%; border-collapse: collapse; font-size: .9em; }
+        #multipleRemoteSyncPage th, #multipleRemoteSyncPage td { text-align: left; padding: .4em .5em; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+        #multipleRemoteSyncPage th { position: sticky; top: 0; background: #202020; z-index: 1; }
+        #multipleRemoteSyncPage .rc-table-wrap { max-height: 65vh; overflow: auto; }
+        #multipleRemoteSyncPage .rc-tabs { display: flex; gap: .5em; flex-wrap: wrap; margin: .8em 0; }
+        #multipleRemoteSyncPage .rc-tab { padding: .4em .9em; border-radius: 1em; cursor: pointer; background: rgba(255,255,255,.08); border: 0; color: inherit; font: inherit; }
+        #multipleRemoteSyncPage .rc-tab.active { background: #00a4dc; color: #fff; }
+        #multipleRemoteSyncPage a.rc-link { color: #00a4dc; text-decoration: none; white-space: nowrap; font-size: .85em; margin-right: .8em; }
+        #multipleRemoteSyncPage a.rc-link:hover { text-decoration: underline; }
+        #multipleRemoteSyncPage a.rc-title { color: inherit; text-decoration: none; }
+        #multipleRemoteSyncPage a.rc-title:hover { color: #00a4dc; text-decoration: underline; }
+        #multipleRemoteSyncPage .rc-progress { height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; min-width: 120px; }
+        #multipleRemoteSyncPage .rc-progress > div { height: 100%; background: #00a4dc; }
+        #multipleRemoteSyncPage .rc-state-Queued { color: #e0b44c; }
+        #multipleRemoteSyncPage .rc-state-Running { color: #00a4dc; }
+        #multipleRemoteSyncPage .rc-state-Completed { color: #6bd66b; }
+        #multipleRemoteSyncPage .rc-state-Failed { color: #ff6b6b; }
+        #multipleRemoteSyncPage .rc-state-Cancelled { opacity: .6; }
+        #multipleRemoteSyncPage .rc-chip { display: inline-flex; align-items: center; gap: .4em; padding: .2em .3em .2em .7em; margin: .2em .4em .2em 0;
             border-radius: 1em; background: rgba(255,255,255,.08); font-size: .9em; }
     </style>
 
@@ -280,7 +280,7 @@
 
     <script type="text/javascript">
         (function () {
-            const page = document.querySelector('#remoteComparePage');
+            const page = document.querySelector('#multipleRemoteSyncPage');
             const $ = (sel) => page.querySelector(sel);
             const PAGE_SIZE = 300;
 
@@ -427,7 +427,7 @@
 
             async function loadStatus() {
                 try {
-                    const s = await api('GET', 'RemoteCompare/Status');
+                    const s = await api('GET', 'MultipleRemoteSync/Status');
                     state.status = s;
                     $('#rcKeepBackup').checked = s.KeepBackupOnReplace;
                     $('#rcScanAfter').checked = s.ScanLibraryAfterTransfers;
@@ -441,7 +441,7 @@
             // ------------------------------------------------------------ credentials
 
             async function loadServers() {
-                state.servers = await api('GET', 'RemoteCompare/Servers');
+                state.servers = await api('GET', 'MultipleRemoteSync/Servers');
                 renderServers();
             }
 
@@ -485,8 +485,8 @@
                 setStatus($('#svStatus'), 'Probando inicio de sesión…');
                 try {
                     const r = state.editingServerId
-                        ? await api('PUT', 'RemoteCompare/Servers/' + state.editingServerId, body)
-                        : await api('POST', 'RemoteCompare/Servers', body);
+                        ? await api('PUT', 'MultipleRemoteSync/Servers/' + state.editingServerId, body)
+                        : await api('POST', 'MultipleRemoteSync/Servers', body);
                     $('#rcServerForm').classList.add('rc-hidden');
                     setStatus($('#rcServerStatus'), 'Credencial "' + r.Name + '" guardada' + (r.ServerName ? ' (servidor ' + r.ServerName + ')' : ''), 'ok');
                     await loadServers();
@@ -505,7 +505,7 @@
                     }
                     if (op === 'test') {
                         setStatus($('#rcServerStatus'), 'Probando "' + sv.Name + '"…');
-                        const r = await api('POST', 'RemoteCompare/Servers/' + id + '/Test');
+                        const r = await api('POST', 'MultipleRemoteSync/Servers/' + id + '/Test');
                         setStatus($('#rcServerStatus'), '"' + sv.Name + '": inicio de sesión correcto' + (r.ServerName ? ' (' + r.ServerName + ')' : ''), 'ok');
                     } else if (op === 'delete') {
                         if (state.pendingServerDelete !== id) {
@@ -515,7 +515,7 @@
                             return;
                         }
                         state.pendingServerDelete = null;
-                        await api('DELETE', 'RemoteCompare/Servers/' + id);
+                        await api('DELETE', 'MultipleRemoteSync/Servers/' + id);
                         setStatus($('#rcServerStatus'), 'Credencial "' + sv.Name + '" eliminada', 'ok');
                     }
                 } catch (e) {
@@ -525,14 +525,14 @@
             }
 
             async function saveSettings() {
-                await api('POST', 'RemoteCompare/Settings', {
+                await api('POST', 'MultipleRemoteSync/Settings', {
                     KeepBackupOnReplace: $('#rcKeepBackup').checked,
                     ScanLibraryAfterTransfers: $('#rcScanAfter').checked
                 });
             }
 
             async function loadLibraries(serverId) {
-                const libs = await api('GET', 'RemoteCompare/Libraries' + (serverId ? '?serverId=' + encodeURIComponent(serverId) : ''));
+                const libs = await api('GET', 'MultipleRemoteSync/Libraries' + (serverId ? '?serverId=' + encodeURIComponent(serverId) : ''));
                 state.localLibs = libs.Local;
                 state.remoteLibs = libs.Remote;
             }
@@ -664,11 +664,11 @@
                 try {
                     const isNew = !state.editingId;
                     const saved = isNew
-                        ? await api('POST', 'RemoteCompare/Syncs', body)
-                        : await api('PUT', 'RemoteCompare/Syncs/' + state.editingId, body);
+                        ? await api('POST', 'MultipleRemoteSync/Syncs', body)
+                        : await api('PUT', 'MultipleRemoteSync/Syncs/' + state.editingId, body);
                     $('#rcEditor').classList.add('rc-hidden');
                     setStatus($('#rcSyncStatus'), 'Sincronización "' + saved.Name + '" guardada' + (isNew ? '. Comparando por primera vez…' : ''), 'ok');
-                    if (isNew) await api('POST', 'RemoteCompare/Syncs/' + saved.Id + '/Compare');
+                    if (isNew) await api('POST', 'MultipleRemoteSync/Syncs/' + saved.Id + '/Compare');
                     await refreshSyncs();
                     loadStatus();
                 } catch (e) {
@@ -680,7 +680,7 @@
 
             async function refreshSyncs() {
                 try {
-                    state.syncs = await api('GET', 'RemoteCompare/Syncs');
+                    state.syncs = await api('GET', 'MultipleRemoteSync/Syncs');
                     renderSyncs();
                 } catch (e) {
                     setStatus($('#rcSyncStatus'), e.message, 'error');
@@ -753,9 +753,9 @@
                 const item = state.syncs.Syncs.find(x => x.Sync.Id === id);
                 try {
                     if (op === 'compare') {
-                        await api('POST', 'RemoteCompare/Syncs/' + id + '/Compare');
+                        await api('POST', 'MultipleRemoteSync/Syncs/' + id + '/Compare');
                     } else if (op === 'download') {
-                        await api('POST', 'RemoteCompare/Syncs/' + id + '/DownloadNow');
+                        await api('POST', 'MultipleRemoteSync/Syncs/' + id + '/DownloadNow');
                     } else if (op === 'edit') {
                         openEditor(item.Sync);
                     } else if (op === 'view') {
@@ -769,7 +769,7 @@
                             return;
                         }
                         state.pendingDelete = null;
-                        await api('DELETE', 'RemoteCompare/Syncs/' + id);
+                        await api('DELETE', 'MultipleRemoteSync/Syncs/' + id);
                         if (state.view && state.view.sync.Id === id) closeView();
                         setStatus($('#rcSyncStatus'), 'Sincronización "' + item.Sync.Name + '" eliminada', 'ok');
                     }
@@ -783,7 +783,7 @@
             // ------------------------------------------------------------ view
 
             async function openView(sync, fresh) {
-                const entries = await api('GET', 'RemoteCompare/Syncs/' + sync.Id + '/View');
+                const entries = await api('GET', 'MultipleRemoteSync/Syncs/' + sync.Id + '/View');
                 const keep = !fresh && state.view && state.view.sync.Id === sync.Id;
                 state.view = { sync, entries };
                 if (!keep) {
@@ -880,7 +880,7 @@
                 if (!chosen.length) return;
                 setStatus($('#rcViewStatus'), 'Añadiendo ' + chosen.length + ' elementos a la cola…');
                 try {
-                    const r = await api('POST', 'RemoteCompare/Syncs/' + state.view.sync.Id + '/Enqueue', {
+                    const r = await api('POST', 'MultipleRemoteSync/Syncs/' + state.view.sync.Id + '/Enqueue', {
                         Items: chosen.map(v => ({ RemoteItemId: v.Entry.Remote.Id, LocalItemId: v.Entry.Local ? v.Entry.Local.Id : null, Status: v.Entry.Status }))
                     });
                     for (const v of chosen) state.selected.delete(entryKey(v));
@@ -899,7 +899,7 @@
 
             async function refreshQueue() {
                 try {
-                    const q = await api('GET', 'RemoteCompare/Queue');
+                    const q = await api('GET', 'MultipleRemoteSync/Queue');
                     state.paused = q.Paused;
                     $('#rcPause').textContent = q.Paused ? 'Reanudar' : 'Pausar';
                     const syncNames = {};
@@ -955,12 +955,12 @@
 
             async function queueOp(op, id) {
                 const paths = {
-                    up: ['POST', 'RemoteCompare/Queue/' + id + '/Move?delta=-1'],
-                    down: ['POST', 'RemoteCompare/Queue/' + id + '/Move?delta=1'],
-                    cancel: ['POST', 'RemoteCompare/Queue/' + id + '/Cancel'],
-                    retry: ['POST', 'RemoteCompare/Queue/' + id + '/Retry'],
-                    remove: ['DELETE', 'RemoteCompare/Queue/' + id],
-                    runnow: ['POST', 'RemoteCompare/Queue/' + id + '/RunNow']
+                    up: ['POST', 'MultipleRemoteSync/Queue/' + id + '/Move?delta=-1'],
+                    down: ['POST', 'MultipleRemoteSync/Queue/' + id + '/Move?delta=1'],
+                    cancel: ['POST', 'MultipleRemoteSync/Queue/' + id + '/Cancel'],
+                    retry: ['POST', 'MultipleRemoteSync/Queue/' + id + '/Retry'],
+                    remove: ['DELETE', 'MultipleRemoteSync/Queue/' + id],
+                    runnow: ['POST', 'MultipleRemoteSync/Queue/' + id + '/RunNow']
                 };
                 try {
                     await api(paths[op][0], paths[op][1]);
@@ -1034,15 +1034,15 @@
             });
 
             $('#rcPause').addEventListener('click', async () => {
-                await api('POST', state.paused ? 'RemoteCompare/Queue/Resume' : 'RemoteCompare/Queue/Pause');
+                await api('POST', state.paused ? 'MultipleRemoteSync/Queue/Resume' : 'MultipleRemoteSync/Queue/Pause');
                 refreshQueue();
             });
             $('#rcRunAll').addEventListener('click', async () => {
-                await api('POST', 'RemoteCompare/Queue/RunAllNow');
+                await api('POST', 'MultipleRemoteSync/Queue/RunAllNow');
                 refreshQueue();
             });
             $('#rcClear').addEventListener('click', async () => {
-                await api('POST', 'RemoteCompare/Queue/ClearFinished');
+                await api('POST', 'MultipleRemoteSync/Queue/ClearFinished');
                 refreshQueue();
             });
             $('#rcQueueRows').addEventListener('click', (ev) => {
@@ -1052,7 +1052,7 @@
             $('#rcAltPaths').addEventListener('click', async (ev) => {
                 const btn = ev.target.closest('[data-alt]');
                 if (!btn) return;
-                await api('POST', 'RemoteCompare/AlternatePaths/Remove', { Path: btn.dataset.alt });
+                await api('POST', 'MultipleRemoteSync/AlternatePaths/Remove', { Path: btn.dataset.alt });
                 loadStatus();
             });
 

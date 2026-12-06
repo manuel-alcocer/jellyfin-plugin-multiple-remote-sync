@@ -1,9 +1,9 @@
-using Jellyfin.Plugin.RemoteCompare.Services;
+using Jellyfin.Plugin.MultipleRemoteSync.Services;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Plugins;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Jellyfin.Plugin.RemoteCompare;
+namespace Jellyfin.Plugin.MultipleRemoteSync;
 
 public class PluginServiceRegistrator : IPluginServiceRegistrator
 {

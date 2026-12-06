@@ -1,7 +1,7 @@
-using Jellyfin.Plugin.RemoteCompare.Models;
+using Jellyfin.Plugin.MultipleRemoteSync.Models;
 using MediaBrowser.Model.Plugins;
 
-namespace Jellyfin.Plugin.RemoteCompare.Configuration;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Configuration;
 
 /// <summary>
 /// Plugin settings. Remote servers are accessed with normal user logins (username + password);

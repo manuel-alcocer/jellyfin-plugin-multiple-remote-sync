@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Jellyfin.Plugin.RemoteCompare.Models;
+using Jellyfin.Plugin.MultipleRemoteSync.Models;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.RemoteCompare.Services;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Services;
 
 /// <summary>
 /// Manages synchronizations: runs their comparisons (scheduled or on demand), stores the last

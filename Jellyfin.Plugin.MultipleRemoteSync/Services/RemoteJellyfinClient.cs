@@ -1,18 +1,18 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Jellyfin.Plugin.RemoteCompare.Configuration;
-using Jellyfin.Plugin.RemoteCompare.Models;
+using Jellyfin.Plugin.MultipleRemoteSync.Configuration;
+using Jellyfin.Plugin.MultipleRemoteSync.Models;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.RemoteCompare.Services;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Services;
 
 /// <summary>
 /// Minimal client for the Jellyfin HTTP API of remote servers. Every call uses one stored credential.
 /// </summary>
 public class RemoteJellyfinClient
 {
-    private const string ClientName = "Remote Compare Plugin";
+    private const string ClientName = "Multiple Remote Sync Plugin";
     private const int PageSize = 500;
 
     private readonly IHttpClientFactory _httpClientFactory;

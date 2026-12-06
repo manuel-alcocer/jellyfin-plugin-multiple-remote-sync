@@ -1,36 +1,36 @@
 using System.Net.Mime;
-using Jellyfin.Plugin.RemoteCompare.Models;
-using Jellyfin.Plugin.RemoteCompare.Services;
+using Jellyfin.Plugin.MultipleRemoteSync.Models;
+using Jellyfin.Plugin.MultipleRemoteSync.Services;
 using MediaBrowser.Common.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.RemoteCompare.Api;
+namespace Jellyfin.Plugin.MultipleRemoteSync.Api;
 
 /// <summary>
 /// REST endpoints used by the plugin page. Admin only.
 /// </summary>
 [ApiController]
 [Authorize(Policy = Policies.RequiresElevation)]
-[Route("RemoteCompare")]
+[Route("MultipleRemoteSync")]
 [Produces(MediaTypeNames.Application.Json)]
-public class RemoteCompareController : ControllerBase
+public class MultipleRemoteSyncController : ControllerBase
 {
     private readonly RemoteJellyfinClient _remoteClient;
     private readonly LocalLibraryReader _localReader;
     private readonly LibraryComparer _comparer;
     private readonly TransferManager _transfers;
     private readonly SyncService _sync;
-    private readonly ILogger<RemoteCompareController> _logger;
+    private readonly ILogger<MultipleRemoteSyncController> _logger;
 
-    public RemoteCompareController(
+    public MultipleRemoteSyncController(
         RemoteJellyfinClient remoteClient,
         LocalLibraryReader localReader,
         LibraryComparer comparer,
         TransferManager transfers,
         SyncService sync,
-        ILogger<RemoteCompareController> logger)
+        ILogger<MultipleRemoteSyncController> logger)
     {
         _remoteClient = remoteClient;
         _localReader = localReader;

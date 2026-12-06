@@ -1,4 +1,4 @@
-# Remote Compare — Jellyfin plugin
+# Multiple Remote Sync — Jellyfin plugin
 
 Compare your **movies** and **music** libraries with libraries on other Jellyfin servers, see what
 is missing or different, and bring media over through a scheduled download queue.
@@ -16,16 +16,16 @@ Requires **Jellyfin 12.x**. The UI is in Spanish.
 ### From the plugin repository (recommended)
 
 1. In Jellyfin: *Dashboard → Plugins → Repositories → +* and add
-   `https://raw.githubusercontent.com/manuel-alcocer/jellyfin-plugin-remote-compare/main/manifest.json`
-2. Install **Remote Compare** from the *Catalog* and restart Jellyfin.
+   `https://raw.githubusercontent.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/main/manifest.json`
+2. Install **Multiple Remote Sync** from the *Catalog* and restart Jellyfin.
 
 ### Manually
 
-Download `remote-compare_<version>.zip` from the
-[releases](https://github.com/manuel-alcocer/jellyfin-plugin-remote-compare/releases), extract it into
-`<jellyfin config>/plugins/RemoteCompare_<version>/` and restart Jellyfin.
+Download `multiple-remote-sync_<version>.zip` from the
+[releases](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/releases), extract it into
+`<jellyfin config>/plugins/MultipleRemoteSync_<version>/` and restart Jellyfin.
 
-The plugin page appears in the dashboard side menu as **Remote Compare**.
+The plugin page appears in the dashboard side menu as **Multiple Remote Sync**.
 
 ## Usage
 
@@ -74,15 +74,15 @@ Only Docker is needed (the build runs in the .NET 10 SDK image):
 ./build.sh                       # VERSION=1.2.3.4 ./build.sh for another version
 ```
 
-Output: `dist/RemoteCompare_<version>/` (folder to copy into `plugins/`) and
-`dist/remote-compare_<version>.zip` (release asset).
+Output: `dist/MultipleRemoteSync_<version>/` (folder to copy into `plugins/`) and
+`dist/multiple-remote-sync_<version>.zip` (release asset).
 
 ### Releasing
 
 ```sh
 VERSION=1.0.1.0 ./build.sh
 scripts/add-release-to-manifest.py 1.0.1.0 "What changed"
-gh release create v1.0.1.0 dist/remote-compare_1.0.1.0.zip --title v1.0.1.0 --notes "What changed"
+gh release create v1.0.1.0 dist/multiple-remote-sync_1.0.1.0.zip --title v1.0.1.0 --notes "What changed"
 git commit -am "Release 1.0.1.0" && git push
 ```
 
