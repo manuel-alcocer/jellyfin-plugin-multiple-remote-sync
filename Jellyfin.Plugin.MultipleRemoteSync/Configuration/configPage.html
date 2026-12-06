@@ -111,6 +111,23 @@
         #multipleRemoteSyncPage .rc-picker-sugg button:hover { background: rgba(0,164,220,.4); }
         #multipleRemoteSyncPage .rc-picker-foot { display: flex; gap: .5em; align-items: center; margin-top: .5em; flex-wrap: wrap; }
         #multipleRemoteSyncPage .rc-picker-foot .rc-input { flex: 1; min-width: 10em; }
+
+        /* Mosaic layout of the results */
+        #multipleRemoteSyncPage .rc-layout { display: inline-flex; gap: .3em; align-items: center; height: 2.4em; }
+        #multipleRemoteSyncPage .rc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1em; padding: .2em .2em 1em; }
+        #multipleRemoteSyncPage .rc-tile { display: flex; flex-direction: column; min-width: 0; border-radius: 6px; padding: .4em; background: rgba(255,255,255,.03); }
+        #multipleRemoteSyncPage .rc-tile.selected { background: rgba(0,164,220,.18); outline: 2px solid #00a4dc; }
+        #multipleRemoteSyncPage .rc-tile-img { position: relative; aspect-ratio: 2 / 3; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.07); }
+        #multipleRemoteSyncPage .rc-tile-img.square { aspect-ratio: 1 / 1; }
+        #multipleRemoteSyncPage .rc-tile.selectable .rc-tile-img { cursor: pointer; }
+        #multipleRemoteSyncPage .rc-tile-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        #multipleRemoteSyncPage .rc-tile-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.6em; opacity: .3; }
+        #multipleRemoteSyncPage .rc-tile-img input { position: absolute; top: .4em; left: .4em; width: 1.3em; height: 1.3em; margin: 0; accent-color: #00a4dc; z-index: 1; cursor: pointer; }
+        #multipleRemoteSyncPage .rc-tile-badge { position: absolute; top: .4em; right: .4em; padding: .1em .45em; border-radius: 1em; font-size: .75em; font-weight: bold;
+            background: rgba(0,0,0,.75); color: #6bd66b; z-index: 1; }
+        #multipleRemoteSyncPage .rc-tile-body { padding: .4em .1em 0; font-size: .88em; line-height: 1.3; }
+        #multipleRemoteSyncPage .rc-tile-body .rc-tile-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+        #multipleRemoteSyncPage .rc-tile-body .rc-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     </style>
 
     <div data-role="content">
@@ -277,14 +294,20 @@
                     <div class="rc-letters" id="rcLetters"></div>
                     <div class="rc-grid">
                         <label class="rc-field"><span data-i18n="searchList"></span><input class="rc-input" type="search" id="rcSearch" /></label>
+                        <div class="rc-layout" id="rcLayout">
+                            <button type="button" class="rc-tab" data-layout="details" data-i18n="layoutDetails"></button>
+                            <button type="button" class="rc-tab" data-layout="mosaic" data-i18n="layoutMosaic"></button>
+                        </div>
+                        <label class="rc-check rc-hidden" id="rcSelectAllTilesWrap"><input type="checkbox" class="rc-selall" id="rcSelectAllTiles" /><span data-i18n="selectPageShort"></span></label>
                         <button type="button" id="rcEnqueue" class="rc-btn primary"></button>
                     </div>
                     <div id="rcViewStatus" class="rc-status"></div>
-                    <div class="rc-table-wrap">
-                        <table>
+                    <div class="rc-table-wrap" id="rcResults">
+                        <div id="rcTiles" class="rc-tiles rc-hidden"></div>
+                        <table id="rcTable">
                             <thead>
                             <tr>
-                                <th><input type="checkbox" id="rcSelectAll" data-i18n-title="selectPage" /></th>
+                                <th><input type="checkbox" class="rc-selall" id="rcSelectAll" data-i18n-title="selectPage" /></th>
                                 <th data-i18n="colTitle"></th>
                                 <th data-i18n="colLocal"></th>
                                 <th data-i18n="colRemote"></th>
@@ -405,6 +428,7 @@
                     view: 'View', noSyncs: 'No synchronizations yet. Press "+ New synchronization".', syncDeleted: 'Synchronization "{0}" deleted',
                     viewTitle: 'View: {0}', unknownArtist: 'Unknown artist', unknownAlbum: 'Unknown album',
                     modeAlbums: 'Albums', modeArtists: 'Artists', modeSongs: 'Songs', all: 'All',
+                    layoutDetails: 'Details', layoutMosaic: 'Mosaic', selectPageShort: 'Select page',
                     viewInfo: 'Result of the last comparison with this synchronization\'s kinds and filter. What you mark will be downloaded {0} from {1} to {2} ({3}), or when you press "Download now".',
                     intoPath: 'into {0}', intoLibrary: 'into the library', viewBy: 'View by:', nothingHere: 'Nothing in this tab',
                     nAlbums: 'albums', nArtists: 'artists', nSongs: 'songs', nItems: 'items',
@@ -476,6 +500,7 @@
                     view: 'Ver', noSyncs: 'No hay sincronizaciones. Pulsa «+ Nueva sincronización».', syncDeleted: 'Sincronización «{0}» eliminada',
                     viewTitle: 'Ver: {0}', unknownArtist: 'Artista desconocido', unknownAlbum: 'Álbum desconocido',
                     modeAlbums: 'Álbumes', modeArtists: 'Artistas', modeSongs: 'Canciones', all: 'Todo',
+                    layoutDetails: 'Detalle', layoutMosaic: 'Mosaico', selectPageShort: 'Seleccionar página',
                     viewInfo: 'Resultado de la última comparación con el tipo y filtro de esta sincronización. Lo que marques se descargará {0} de {1} a {2} ({3}), o al pulsar «Descargar ahora».',
                     intoPath: 'en {0}', intoLibrary: 'en la biblioteca', viewBy: 'Ver por:', nothingHere: 'Nada en esta pestaña',
                     nAlbums: 'álbumes', nArtists: 'artistas', nSongs: 'canciones', nItems: 'elementos',
@@ -563,6 +588,7 @@
                 selected: new Set(),
                 letter: null,        // null = all
                 musicMode: 'albums', // albums | artists | songs (music syncs only)
+                layout: localStorage.getItem('multipleRemoteSync.viewLayout') === 'mosaic' ? 'mosaic' : 'details',
                 expanded: new Set(), // expanded album/artist group keys
                 groupIndex: new Map(),
                 page: 0,
@@ -1300,13 +1326,26 @@
                 const visible = visibleUnits();
                 const { pages, items: shown } = pageEntries(visible);
                 state.groupIndex = new Map();
-                $('#rcRows').innerHTML = shown.map(u => u.type === 'song' ? songRow(u.v, 0) : groupRows(u, 0)).join('') ||
-                    '<tr><td colspan="6" class="rc-muted">' + t('nothingHere') + '</td></tr>';
-                for (const cb of document.querySelectorAll('#rcRows input[data-partial]')) cb.indeterminate = true;
+                const mosaic = state.layout === 'mosaic';
+                for (const b of document.querySelectorAll('#rcLayout [data-layout]')) b.classList.toggle('active', b.dataset.layout === state.layout);
+                $('#rcTable').classList.toggle('rc-hidden', mosaic);
+                $('#rcTiles').classList.toggle('rc-hidden', !mosaic);
+                if (mosaic) {
+                    $('#rcRows').innerHTML = '';
+                    $('#rcTiles').innerHTML = shown.map(unitTile).join('') || '<div class="rc-muted">' + t('nothingHere') + '</div>';
+                } else {
+                    $('#rcTiles').innerHTML = '';
+                    $('#rcRows').innerHTML = shown.map(u => u.type === 'song' ? songRow(u.v, 0) : groupRows(u, 0)).join('') ||
+                        '<tr><td colspan="6" class="rc-muted">' + t('nothingHere') + '</td></tr>';
+                }
+                for (const cb of document.querySelectorAll('#rcResults input[data-partial]')) cb.indeterminate = true;
 
                 const selectable = shown.flatMap(u => u.entries).filter(isSelectable);
+                const allSelected = selectable.length > 0 && selectable.every(v => state.selected.has(entryKey(v)));
                 $('#rcSelectAll').style.visibility = selectable.length ? '' : 'hidden';
-                $('#rcSelectAll').checked = selectable.length > 0 && selectable.every(v => state.selected.has(entryKey(v)));
+                $('#rcSelectAll').checked = allSelected;
+                $('#rcSelectAllTilesWrap').classList.toggle('rc-hidden', !mosaic || !selectable.length);
+                $('#rcSelectAllTiles').checked = allSelected;
                 const noun = { albums: t('nAlbums'), artists: t('nArtists'), songs: isMusic ? t('nSongs') : t('nItems') }[viewMode()];
                 $('#rcShown').textContent = visible.length
                     ? t('showing', state.page * PAGE_SIZE + 1, state.page * PAGE_SIZE + shown.length, visible.length, noun) +
@@ -1415,6 +1454,74 @@
                         : g.entries.map(v => songRow(v, level + 1)).join('');
                 }
                 return html;
+            }
+
+            // ------------------------------------------------------------ mosaic
+
+            // Candidate image URLs, local first (same origin), then the remote server. Jellyfin serves images anonymously.
+            function imageUrls(localIds, remoteIds) {
+                const urls = [];
+                for (const id of localIds.filter(Boolean)) urls.push(ApiClient.getUrl('Items/' + id + '/Images/Primary', { maxWidth: 320, quality: 90 }));
+                const sv = state.view && serverById(state.view.sync.RemoteServerId);
+                if (sv) {
+                    const base = sv.Url.replace(/\/+$/, '');
+                    for (const id of remoteIds.filter(Boolean)) urls.push(base + '/Items/' + encodeURIComponent(id) + '/Images/Primary?maxWidth=320&quality=90');
+                }
+                return [...new Set(urls)];
+            }
+
+            function firstOf(entries, side, field) {
+                return entries.map(v => v.Entry[side] && v.Entry[side][field]).find(Boolean);
+            }
+
+            function tileImage(urls, square, placeholder, checkbox, badge) {
+                const img = urls.length
+                    ? '<img loading="lazy" alt="" src="' + esc(urls[0]) + '" data-next="' + esc(urls.slice(1).join(' ')) + '">'
+                    : '';
+                return '<div class="rc-tile-img' + (square ? ' square' : '') + '"><span class="rc-tile-ph">' + placeholder + '</span>' + img +
+                    checkbox + (badge ? '<span class="rc-tile-badge" title="' + esc(badge.title) + '">' + esc(badge.text) + '</span>' : '') + '</div>';
+            }
+
+            function unitTile(u) {
+                if (u.type === 'song') return entryTile(u.v);
+                state.groupIndex.set(u.key, u);
+                const sel = u.entries.filter(isSelectable);
+                const selected = sel.length > 0 && sel.every(v => state.selected.has(entryKey(v)));
+                const better = u.entries.filter(v => v.Entry.RemoteIsBetter).length;
+                const localIds = u.type === 'album' ? [firstOf(u.entries, 'Local', 'AlbumId')] : [firstOf(u.entries, 'Local', 'AlbumArtistId'), firstOf(u.entries, 'Local', 'AlbumId')];
+                const remoteIds = u.type === 'album' ? [firstOf(u.entries, 'Remote', 'AlbumId')] : [firstOf(u.entries, 'Remote', 'AlbumArtistId'), firstOf(u.entries, 'Remote', 'AlbumId')];
+                const sub = u.type === 'album'
+                    ? '<div class="rc-muted rc-ellipsis" title="' + esc(u.artist) + '">' + esc(u.artist) + (u.year ? ' · ' + u.year : '') + '</div>'
+                    : '<div class="rc-muted">' + (u.albums.length === 1 ? t('albumOne') : t('albumMany', u.albums.length)) + '</div>';
+                return '<div class="rc-tile' + (sel.length ? ' selectable' : '') + (selected ? ' selected' : '') + '">' +
+                    tileImage(imageUrls(localIds, remoteIds), true, u.type === 'album' ? '💿' : '🎤', groupCheckbox(u),
+                        better ? { text: '★ ' + better, title: t('withBetter', better) } : null) +
+                    '<div class="rc-tile-body"><span class="rc-tile-title" title="' + esc(u.name) + '">' + esc(u.name) + '</span>' + sub +
+                    '<div class="rc-muted">' + songsText(u.entries.length) + '</div>' + groupStateHtml(u) + groupLinks(u) + '</div></div>';
+            }
+
+            function entryTile(v) {
+                const e = v.Entry, m = itemOf(v), key = entryKey(v);
+                const audio = m.Type === 'Audio';
+                const href = e.Remote ? remoteLink(e.Remote.Id) : localLink(e.Local.Id);
+                const urls = audio
+                    ? imageUrls([e.Local && (e.Local.AlbumId || e.Local.Id)], [e.Remote && (e.Remote.AlbumId || e.Remote.Id)])
+                    : imageUrls([e.Local && e.Local.Id], [e.Remote && e.Remote.Id]);
+                const checkbox = isSelectable(v) ? '<input type="checkbox" class="rc-sel" data-key="' + esc(key) + '"' + (state.selected.has(key) ? ' checked' : '') + '>' : '';
+                const hasYear = m.Year && !String(m.Name).endsWith('(' + m.Year + ')');
+                const sub = audio
+                    ? esc(artistOf(m)) + ' — ' + esc(albumOf(m))
+                    : [hasYear ? m.Year : '', m.Height ? m.Height + 'p' : ''].filter(Boolean).join(' · ');
+                let links = '<div>';
+                if (e.Local) links += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(localLink(e.Local.Id)) + '" title="' + t('openLocal') + '">' + t('linkLocal') + '</a>';
+                if (e.Remote && remoteLink(e.Remote.Id)) links += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(remoteLink(e.Remote.Id)) + '" title="' + t('openRemote') + '">' + t('linkRemote') + '</a>';
+                links += '</div>';
+                return '<div class="rc-tile' + (checkbox ? ' selectable' : '') + (state.selected.has(key) && checkbox ? ' selected' : '') + '"' +
+                    (e.Differences.length ? ' title="' + esc(e.Differences.map(tServer).join('\n')) + '"' : '') + '>' +
+                    tileImage(urls, audio, audio ? '🎵' : '🎬', checkbox, e.RemoteIsBetter ? { text: '★', title: t('remoteBetter') } : null) +
+                    '<div class="rc-tile-body"><a class="rc-title rc-tile-title" target="_blank" rel="noopener" href="' + esc(href || '#') + '" title="' + esc(m.Name) + '">' + esc(m.Name) + '</a>' +
+                    (sub ? '<div class="rc-muted rc-ellipsis">' + sub + '</div>' : '') +
+                    '<div>' + stateHtml(v) + '</div>' + links + '</div></div>';
             }
 
             function updateSelectedCount() {
@@ -1595,17 +1702,17 @@
                 if (!b || b.disabled) return;
                 state.page = parseInt(b.dataset.page, 10);
                 renderView();
-                $('#rcView').querySelector('.rc-table-wrap').scrollTop = 0;
+                $('#rcResults').scrollTop = 0;
             });
             $('#rcSearch').addEventListener('input', () => { state.page = 0; renderView(); });
             $('#rcEnqueue').addEventListener('click', enqueueSelected);
-            $('#rcRows').addEventListener('change', (ev) => {
+            $('#rcResults').addEventListener('change', (ev) => {
                 if (!ev.target.classList.contains('rc-sel')) return;
                 if (ev.target.checked) state.selected.add(ev.target.dataset.key);
                 else state.selected.delete(ev.target.dataset.key);
                 renderView();
             });
-            $('#rcRows').addEventListener('change', (ev) => {
+            $('#rcResults').addEventListener('change', (ev) => {
                 if (!ev.target.classList.contains('rc-gsel')) return;
                 const g = state.groupIndex.get(ev.target.dataset.group);
                 if (!g) return;
@@ -1613,6 +1720,29 @@
                     if (ev.target.checked) state.selected.add(entryKey(v));
                     else state.selected.delete(entryKey(v));
                 }
+                renderView();
+            });
+            // Clicking a tile's picture toggles its checkbox.
+            $('#rcTiles').addEventListener('click', (ev) => {
+                if (ev.target.closest('input, a')) return;
+                const box = ev.target.closest('.rc-tile-img');
+                const cb = box && box.querySelector('input[type=checkbox]');
+                if (cb) cb.click();
+            });
+            // Images that fail fall back to the next candidate URL, then to the placeholder.
+            $('#rcTiles').addEventListener('error', (ev) => {
+                const img = ev.target;
+                if (img.tagName !== 'IMG') return;
+                const next = (img.dataset.next || '').split(' ').filter(Boolean);
+                if (!next.length) { img.remove(); return; }
+                img.dataset.next = next.slice(1).join(' ');
+                img.src = next[0];
+            }, true);
+            $('#rcLayout').addEventListener('click', (ev) => {
+                const b = ev.target.closest('[data-layout]');
+                if (!b || b.dataset.layout === state.layout) return;
+                state.layout = b.dataset.layout;
+                localStorage.setItem('multipleRemoteSync.viewLayout', state.layout);
                 renderView();
             });
             $('#rcRows').addEventListener('click', (ev) => {
@@ -1632,7 +1762,7 @@
                 state.expanded.clear();
                 renderView();
             });
-            $('#rcSelectAll').addEventListener('change', (ev) => {
+            for (const box of document.querySelectorAll('#multipleRemoteSyncPage .rc-selall')) box.addEventListener('change', (ev) => {
                 for (const v of pageEntries(visibleUnits()).items.flatMap(u => u.entries).filter(isSelectable)) {
                     if (ev.target.checked) state.selected.add(entryKey(v));
                     else state.selected.delete(entryKey(v));

@@ -48,6 +48,7 @@ Highlights:
   offered once (best copy).
 - Music results can be browsed by **albums** (default), **artists** or **songs**, ticking whole
   albums or artists or single songs.
+- **Details** (table) or **Mosaic** (posters and covers) layout.
 - `# A…Z` letter bar, pagination and links to every item in both web clients.
 - Server folder picker for custom destinations, with write check.
 - Persistent queue with per-sync download windows, run-now, reorder, retry and `.bak` on replace.

@@ -144,6 +144,9 @@ letter bar and a search box.
   starts with it (accents are ignored; digits and symbols go under `#`). Letters with no items are dimmed.
 - Every item has **↗ Local** and **↗ Remote** links that open it in a new tab, so you can check it
   before marking it.
+- **Details** shows the list as a table with the media information of both copies; **Mosaic** shows
+  a grid of posters and covers (taken from your server, or from the other one when you don't have the
+  item). Click a picture to tick it. The choice is remembered in your browser.
 - Tick what you want and press **Mark for download**. Ticks are kept when you change page, letter or
   mode; the button shows how many items are ticked in the tab.
 

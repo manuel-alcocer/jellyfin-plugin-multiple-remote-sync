@@ -144,6 +144,9 @@ letras **Todo # A … Z** y un buscador.
   ella (los acentos no cuentan; números y símbolos van en `#`). Las letras sin elementos aparecen apagadas.
 - Cada elemento tiene enlaces **↗ Local** y **↗ Remoto** que abren su ficha en otra pestaña, para
   revisarlo antes de marcarlo.
+- **Detalle** muestra la lista como tabla, con la información técnica de las dos copias; **Mosaico**
+  muestra una cuadrícula de carteles y portadas (de tu servidor o, si no lo tienes, del otro). Pulsa
+  una imagen para marcarla. El navegador recuerda lo que elijas.
 - Marca lo que quieras y pulsa **Marcar para descargar**. Lo marcado se mantiene aunque cambies de
   página, de letra o de modo; el botón indica cuántos elementos llevas marcados en la pestaña.
 
