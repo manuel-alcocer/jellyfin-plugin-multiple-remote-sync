@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.0.4.0",
+        "changelog": "Music results by albums, artists or songs; user manuals",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/releases/download/v1.0.4.0/multiple-remote-sync_1.0.4.0.zip",
+        "checksum": "d3c495e4a50c1807cd162718c3baeccd",
+        "timestamp": "2026-12-06T11:53:08Z"
+      },
+      {
         "version": "1.0.3.0",
         "changelog": "Several local and remote libraries (same type) per sync",
         "targetAbi": "12.0.0.0",
