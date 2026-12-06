@@ -2,6 +2,8 @@
 
 *[English version](MANUAL.en.md)*
 
+[![Donar con PayPal](https://img.shields.io/badge/Donar-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2) Si el plugin te resulta útil, puedes apoyarlo con una [donación](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2).
+
 Multiple Remote Sync es un plugin de Jellyfin que compara tus bibliotecas de **películas** y **música**
 con las de otros servidores Jellyfin, te enseña qué te falta o qué tienes distinto y descarga lo que
 elijas mediante una cola que trabaja en las horas que tú decidas.

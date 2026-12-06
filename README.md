@@ -1,5 +1,10 @@
 # Multiple Remote Sync — Jellyfin plugin
 
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2)
+
+If this plugin is useful to you, you can support its development with a
+[donation via PayPal](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2). Thank you!
+
 Compare your **movies** and **music** libraries with libraries on other Jellyfin servers, see what
 is missing or different, and bring media over through a scheduled download queue.
 
