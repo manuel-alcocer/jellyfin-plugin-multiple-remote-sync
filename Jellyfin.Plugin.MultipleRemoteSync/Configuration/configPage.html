@@ -80,8 +80,29 @@
         #multipleRemoteSyncPage .rc-state-Completed { color: #6bd66b; }
         #multipleRemoteSyncPage .rc-state-Failed { color: #ff6b6b; }
         #multipleRemoteSyncPage .rc-state-Cancelled { opacity: .6; }
+        #multipleRemoteSyncPage .rc-letters { display: flex; flex-wrap: wrap; gap: .2em; margin: .2em 0 .8em; }
+        #multipleRemoteSyncPage .rc-letter { min-width: 2em; height: 2em; padding: 0 .4em; border: 0; border-radius: 4px; cursor: pointer; font: inherit; font-size: .9em;
+            background: rgba(255,255,255,.08); color: inherit; }
+        #multipleRemoteSyncPage .rc-letter:hover:not(:disabled) { background: rgba(255,255,255,.2); }
+        #multipleRemoteSyncPage .rc-letter.active { background: #00a4dc; color: #fff; }
+        #multipleRemoteSyncPage .rc-letter:disabled { opacity: .25; cursor: default; }
         #multipleRemoteSyncPage .rc-chip { display: inline-flex; align-items: center; gap: .4em; padding: .2em .3em .2em .7em; margin: .2em .4em .2em 0;
             border-radius: 1em; background: rgba(255,255,255,.08); font-size: .9em; }
+
+        /* Folder picker */
+        #multipleRemoteSyncPage .rc-picker-wrap { position: relative; flex: 1; }
+        #multipleRemoteSyncPage .rc-picker { position: absolute; left: 0; right: 0; top: calc(100% + .3em); z-index: 20; background: #252525;
+            border: 1px solid rgba(255,255,255,.15); border-radius: .4em; box-shadow: 0 6px 20px rgba(0,0,0,.5); padding: .6em; }
+        #multipleRemoteSyncPage .rc-picker-head { display: flex; align-items: center; gap: .5em; margin-bottom: .4em; }
+        #multipleRemoteSyncPage .rc-picker-head code { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #multipleRemoteSyncPage .rc-picker-list { max-height: 16em; overflow: auto; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); }
+        #multipleRemoteSyncPage .rc-picker-item { display: block; width: 100%; text-align: left; padding: .35em .5em; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: .3em; }
+        #multipleRemoteSyncPage .rc-picker-item:hover { background: rgba(255,255,255,.08); }
+        #multipleRemoteSyncPage .rc-picker-sugg { display: flex; flex-wrap: wrap; gap: .3em; margin-bottom: .5em; }
+        #multipleRemoteSyncPage .rc-picker-sugg button { padding: .15em .7em; border-radius: 1em; border: 0; background: rgba(0,164,220,.18); color: inherit; font: inherit; font-size: .85em; cursor: pointer; }
+        #multipleRemoteSyncPage .rc-picker-sugg button:hover { background: rgba(0,164,220,.4); }
+        #multipleRemoteSyncPage .rc-picker-foot { display: flex; gap: .5em; align-items: center; margin-top: .5em; flex-wrap: wrap; }
+        #multipleRemoteSyncPage .rc-picker-foot .rc-input { flex: 1; min-width: 10em; }
     </style>
 
     <div data-role="content">
@@ -151,7 +172,26 @@
                         </div>
                         <div class="rc-grid" style="margin-top:.5em">
                             <label class="rc-check" style="min-width:11em"><input type="radio" name="edDest" value="Custom" id="edDestCustom" /> En otra carpeta</label>
-                            <label class="rc-field"><span>Ruta absoluta en el servidor</span><input class="rc-input" type="text" id="edCustomPath" placeholder="/media/descargas" /></label>
+                            <div class="rc-field rc-picker-wrap"><span>Carpeta en el servidor (pulsa para elegir)</span><input class="rc-input" type="text" id="edCustomPath" placeholder="/media/descargas" autocomplete="off" />
+                                <div class="rc-picker rc-hidden" id="edPicker">
+                                    <div class="rc-muted" style="font-size:.85em;margin-bottom:.3em">Sugerencias</div>
+                                    <div class="rc-picker-sugg" id="edPickerSugg"></div>
+                                    <div class="rc-picker-head">
+                                        <button type="button" class="rc-btn small" id="edPickerUp" title="Subir">⬆</button>
+                                        <code id="edPickerPath">/</code>
+                                    </div>
+                                    <div class="rc-picker-list" id="edPickerList"></div>
+                                    <div class="rc-picker-foot">
+                                        <input class="rc-input" type="text" id="edPickerNew" placeholder="Nueva carpeta aquí" />
+                                        <button type="button" class="rc-btn" id="edPickerCreate">Crear</button>
+                                    </div>
+                                    <div class="rc-picker-foot">
+                                        <span class="rc-muted" id="edPickerMsg" style="flex:1"></span>
+                                        <button type="button" class="rc-btn" id="edPickerClose">Cerrar</button>
+                                        <button type="button" class="rc-btn primary" id="edPickerUse">Usar esta carpeta</button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="rc-muted" id="edDestHint" style="margin-top:.5em"></div>
                     </div>
@@ -220,6 +260,7 @@
                     </div>
                     <div id="rcViewInfo" class="rc-muted"></div>
                     <div class="rc-tabs" id="rcTabs"></div>
+                    <div class="rc-letters" id="rcLetters"></div>
                     <div class="rc-grid">
                         <label class="rc-field"><span>Buscar en la lista</span><input class="rc-input" type="search" id="rcSearch" /></label>
                         <button type="button" id="rcEnqueue" class="rc-btn primary">Marcar para descargar</button>
@@ -229,7 +270,7 @@
                         <table>
                             <thead>
                             <tr>
-                                <th><input type="checkbox" id="rcSelectAll" title="Seleccionar todo lo visible" /></th>
+                                <th><input type="checkbox" id="rcSelectAll" title="Seleccionar todo lo de esta página" /></th>
                                 <th>Título</th>
                                 <th>Local</th>
                                 <th>Remoto</th>
@@ -241,8 +282,8 @@
                         </table>
                     </div>
                     <div class="rc-actions">
-                        <span id="rcShown" class="rc-muted"></span>
-                        <button type="button" id="rcMore" class="rc-btn rc-hidden">Mostrar más</button>
+                        <span id="rcShown" class="rc-muted" style="flex:1"></span>
+                        <span id="rcPager" class="rc-actions" style="margin:0"></span>
                     </div>
                 </div>
             </div>
@@ -282,7 +323,8 @@
         (function () {
             const page = document.querySelector('#multipleRemoteSyncPage');
             const $ = (sel) => page.querySelector(sel);
-            const PAGE_SIZE = 300;
+            const PAGE_SIZE = 100;
+            const LETTERS = ['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
 
             const STATUS_INFO = {
                 OnlyRemote: { label: 'Solo en remoto', hint: 'no lo tienes' },
@@ -313,7 +355,8 @@
                 view: null,          // { sync, entries }
                 tab: null,
                 selected: new Set(),
-                limit: PAGE_SIZE,
+                letter: null,        // null = all
+                page: 0,
                 paused: false,
                 pendingDelete: null,
                 pollTimer: null
@@ -625,6 +668,64 @@
                     : 'Lo que falte se descarga en la biblioteca; lo "Diferente" o "Igual" reemplaza tu archivo local.';
             }
 
+            // ------------------------------------------------------------ folder picker
+
+            let pickerPath = null;
+
+            async function pickerLoad(path) {
+                const msg = $('#edPickerMsg');
+                msg.textContent = 'Cargando…';
+                try {
+                    const data = await api('GET', 'MultipleRemoteSync/Folders' + (path ? '?path=' + encodeURIComponent(path) : ''));
+                    pickerPath = data.Path;
+                    $('#edPickerPath').textContent = data.Path;
+                    $('#edPickerUp').disabled = !data.Parent;
+                    $('#edPickerUp').dataset.path = data.Parent || '';
+                    $('#edPickerSugg').innerHTML = data.Suggestions.map(p =>
+                        '<button type="button" data-path="' + esc(p) + '">' + esc(p) + '</button>').join('') || '<span class="rc-muted">—</span>';
+                    $('#edPickerList').innerHTML = data.Folders.map(f =>
+                        '<button type="button" class="rc-picker-item" data-path="' + esc(f.Path) + '">📁 ' + esc(f.Name) + '</button>').join('')
+                        || '<div class="rc-muted" style="padding:.4em">Sin subcarpetas</div>';
+                    msg.textContent = '';
+                } catch (e) {
+                    msg.textContent = e.message;
+                    if (path) pickerLoad(null); // fall back to the root
+                }
+            }
+
+            function pickerOpen() {
+                $('#edDestCustom').checked = true;
+                updateDestination();
+                const picker = $('#edPicker');
+                if (!picker.classList.contains('rc-hidden')) return;
+                picker.classList.remove('rc-hidden');
+                const typed = $('#edCustomPath').value.trim();
+                pickerLoad(typed.startsWith('/') ? typed : '/media');
+            }
+
+            function pickerClose() { $('#edPicker').classList.add('rc-hidden'); }
+
+            async function pickerUse() {
+                if (!pickerPath) return;
+                const msg = $('#edPickerMsg');
+                try {
+                    const res = await api('GET', 'MultipleRemoteSync/Folders/Writable?path=' + encodeURIComponent(pickerPath));
+                    if (!res.Writable) { msg.textContent = '⚠ Jellyfin no puede escribir en esta carpeta.'; return; }
+                    $('#edCustomPath').value = pickerPath;
+                    pickerClose();
+                } catch (e) { msg.textContent = e.message; }
+            }
+
+            async function pickerCreate() {
+                const name = $('#edPickerNew').value.trim();
+                if (!name || !pickerPath) return;
+                try {
+                    const res = await api('POST', 'MultipleRemoteSync/Folders', { Parent: pickerPath, Name: name });
+                    $('#edPickerNew').value = '';
+                    await pickerLoad(res.Path);
+                } catch (e) { $('#edPickerMsg').textContent = e.message; }
+            }
+
             async function saveSync() {
                 const custom = $('#edDestCustom').checked;
                 const num = (id) => { const v = parseInt($(id).value, 10); return isNaN(v) ? null : v; };
@@ -788,7 +889,8 @@
                 state.view = { sync, entries };
                 if (!keep) {
                     state.selected.clear();
-                    state.limit = PAGE_SIZE;
+                    state.letter = null;
+                    state.page = 0;
                     const counts = countByStatus();
                     state.tab = STATUS_ORDER.find(k => sync.Statuses.includes(k) && counts[k]) || STATUS_ORDER.find(k => sync.Statuses.includes(k));
                     $('#rcSearch').value = '';
@@ -815,14 +917,64 @@
                 return (v.Entry.Remote ? v.Entry.Remote.Id : '') + '|' + (v.Entry.Local ? v.Entry.Local.Id : '');
             }
 
-            function visibleEntries() {
+            // First letter of the name the list is sorted by (album artist for music); '#' for anything else.
+            function letterOf(v) {
+                const m = v.Entry.Remote || v.Entry.Local;
+                const name = m.Type === 'Audio' ? (m.AlbumArtist || m.Artist || m.Name) : m.Name;
+                const c = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().charAt(0).toUpperCase();
+                return c >= 'A' && c <= 'Z' ? c : '#';
+            }
+
+            function tabEntries() {
+                return state.view.entries.filter(v => v.Entry.Status === state.tab);
+            }
+
+            // Tab + search, without the letter filter.
+            function searchedEntries() {
                 const q = $('#rcSearch').value.trim().toLowerCase();
-                return state.view.entries.filter(v => {
-                    if (v.Entry.Status !== state.tab) return false;
+                return tabEntries().filter(v => {
                     if (!q) return true;
                     const m = v.Entry.Remote || v.Entry.Local;
                     return [m.Name, m.Album, m.AlbumArtist, m.Artist, m.FileName, m.Year].some(x => x && String(x).toLowerCase().includes(q));
                 });
+            }
+
+            function visibleEntries() {
+                const list = searchedEntries();
+                return state.letter ? list.filter(v => letterOf(v) === state.letter) : list;
+            }
+
+            function pageEntries(visible) {
+                const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+                state.page = Math.min(Math.max(state.page, 0), pages - 1);
+                return { pages, items: visible.slice(state.page * PAGE_SIZE, (state.page + 1) * PAGE_SIZE) };
+            }
+
+            function renderLetters() {
+                const counts = {};
+                for (const v of searchedEntries()) { const l = letterOf(v); counts[l] = (counts[l] || 0) + 1; }
+                if (state.letter && !counts[state.letter]) state.letter = null;
+                $('#rcLetters').innerHTML =
+                    '<button type="button" class="rc-letter' + (state.letter ? '' : ' active') + '" data-letter="">Todo</button>' +
+                    LETTERS.map(l => '<button type="button" class="rc-letter' + (state.letter === l ? ' active' : '') + '" data-letter="' + l + '"' +
+                        (counts[l] ? ' title="' + counts[l] + '"' : ' disabled') + '>' + l + '</button>').join('');
+            }
+
+            function renderPager(pages) {
+                if (pages <= 1) { $('#rcPager').innerHTML = ''; return; }
+                const btn = (label, page, disabled, active) => '<button type="button" class="rc-btn small' + (active ? ' primary' : '') + '" data-page="' + page + '"' +
+                    (disabled ? ' disabled' : '') + '>' + label + '</button>';
+                const cur = state.page;
+                const nums = new Set([0, pages - 1, cur - 2, cur - 1, cur, cur + 1, cur + 2].filter(n => n >= 0 && n < pages));
+                let html = btn('‹', cur - 1, cur === 0, false);
+                let prev = -1;
+                for (const n of [...nums].sort((a, b) => a - b)) {
+                    if (n - prev > 1) html += '<span class="rc-muted">…</span>';
+                    html += btn(String(n + 1), n, false, n === cur);
+                    prev = n;
+                }
+                html += btn('›', cur + 1, cur === pages - 1, false);
+                $('#rcPager').innerHTML = html;
             }
 
             function isSelectable(v) {
@@ -839,8 +991,9 @@
                     '<button type="button" class="rc-tab' + (k === state.tab ? ' active' : '') + '" data-tab="' + k + '">' +
                     STATUS_INFO[k].label + ' (' + (counts[k] || 0) + ')</button>').join('');
 
+                renderLetters();
                 const visible = visibleEntries();
-                const shown = visible.slice(0, state.limit);
+                const { pages, items: shown } = pageEntries(visible);
                 $('#rcRows').innerHTML = shown.map(v => {
                     const e = v.Entry;
                     const key = entryKey(v);
@@ -860,23 +1013,26 @@
                         '</tr>';
                 }).join('') || '<tr><td colspan="6" class="rc-muted">Nada en esta pestaña</td></tr>';
 
-                const selectable = visible.filter(isSelectable);
+                const selectable = shown.filter(isSelectable);
                 $('#rcSelectAll').style.visibility = selectable.length ? '' : 'hidden';
                 $('#rcSelectAll').checked = selectable.length > 0 && selectable.every(v => state.selected.has(entryKey(v)));
-                $('#rcShown').textContent = 'Mostrando ' + shown.length + ' de ' + visible.length;
-                $('#rcMore').classList.toggle('rc-hidden', visible.length <= shown.length);
+                $('#rcShown').textContent = visible.length
+                    ? 'Mostrando ' + (state.page * PAGE_SIZE + 1) + '–' + (state.page * PAGE_SIZE + shown.length) + ' de ' + visible.length +
+                      (state.letter ? ' (letra ' + state.letter + ')' : '')
+                    : '';
+                renderPager(pages);
                 $('#rcEnqueue').classList.toggle('rc-hidden', !visible.some(v => v.Action));
                 updateSelectedCount();
             }
 
             function updateSelectedCount() {
-                const n = visibleEntries().filter(v => state.selected.has(entryKey(v))).length;
+                const n = tabEntries().filter(v => state.selected.has(entryKey(v)) && isSelectable(v)).length;
                 $('#rcEnqueue').textContent = 'Marcar para descargar' + (n ? ' (' + n + ')' : '');
                 $('#rcEnqueue').disabled = n === 0;
             }
 
             async function enqueueSelected() {
-                const chosen = visibleEntries().filter(v => state.selected.has(entryKey(v)) && isSelectable(v));
+                const chosen = tabEntries().filter(v => state.selected.has(entryKey(v)) && isSelectable(v));
                 if (!chosen.length) return;
                 setStatus($('#rcViewStatus'), 'Añadiendo ' + chosen.length + ' elementos a la cola…');
                 try {
@@ -994,7 +1150,23 @@
             $('#edLocal').addEventListener('change', () => onLocalChanged(null));
             $('#edDestLibrary').addEventListener('change', updateDestination);
             $('#edDestCustom').addEventListener('change', updateDestination);
-            $('#edCustomPath').addEventListener('focus', () => { $('#edDestCustom').checked = true; updateDestination(); });
+            $('#edCustomPath').addEventListener('focus', pickerOpen);
+            $('#edCustomPath').addEventListener('click', pickerOpen);
+            $('#edCustomPath').addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') { ev.preventDefault(); const v = ev.target.value.trim(); if (v.startsWith('/')) pickerLoad(v); }
+                if (ev.key === 'Escape') pickerClose();
+            });
+            $('#edPicker').addEventListener('click', (ev) => {
+                const btn = ev.target.closest('button[data-path]');
+                if (btn && btn.dataset.path) pickerLoad(btn.dataset.path);
+            });
+            $('#edPickerClose').addEventListener('click', pickerClose);
+            $('#edPickerUse').addEventListener('click', pickerUse);
+            $('#edPickerCreate').addEventListener('click', pickerCreate);
+            $('#edPickerNew').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); pickerCreate(); } });
+            document.addEventListener('mousedown', (ev) => {
+                if (!ev.target.closest('.rc-picker-wrap')) pickerClose();
+            });
             $('#edSave').addEventListener('click', saveSync);
             $('#edCancel').addEventListener('click', () => $('#rcEditor').classList.add('rc-hidden'));
             $('#rcEditor').addEventListener('click', (ev) => {
@@ -1012,21 +1184,36 @@
                 const tab = ev.target.closest('[data-tab]');
                 if (!tab) return;
                 state.tab = tab.dataset.tab;
-                state.limit = PAGE_SIZE;
+                state.letter = null;
+                state.page = 0;
                 renderView();
             });
-            $('#rcSearch').addEventListener('input', () => { state.limit = PAGE_SIZE; renderView(); });
-            $('#rcMore').addEventListener('click', () => { state.limit += PAGE_SIZE; renderView(); });
+            $('#rcLetters').addEventListener('click', (ev) => {
+                const b = ev.target.closest('[data-letter]');
+                if (!b || b.disabled) return;
+                const l = b.dataset.letter || null;
+                state.letter = state.letter === l ? null : l;
+                state.page = 0;
+                renderView();
+            });
+            $('#rcPager').addEventListener('click', (ev) => {
+                const b = ev.target.closest('[data-page]');
+                if (!b || b.disabled) return;
+                state.page = parseInt(b.dataset.page, 10);
+                renderView();
+                $('#rcView').querySelector('.rc-table-wrap').scrollTop = 0;
+            });
+            $('#rcSearch').addEventListener('input', () => { state.page = 0; renderView(); });
             $('#rcEnqueue').addEventListener('click', enqueueSelected);
             $('#rcRows').addEventListener('change', (ev) => {
                 if (!ev.target.classList.contains('rc-sel')) return;
                 if (ev.target.checked) state.selected.add(ev.target.dataset.key);
                 else state.selected.delete(ev.target.dataset.key);
                 updateSelectedCount();
-                $('#rcSelectAll').checked = visibleEntries().filter(isSelectable).every(v => state.selected.has(entryKey(v)));
+                $('#rcSelectAll').checked = pageEntries(visibleEntries()).items.filter(isSelectable).every(v => state.selected.has(entryKey(v)));
             });
             $('#rcSelectAll').addEventListener('change', (ev) => {
-                for (const v of visibleEntries().filter(isSelectable)) {
+                for (const v of pageEntries(visibleEntries()).items.filter(isSelectable)) {
                     if (ev.target.checked) state.selected.add(entryKey(v));
                     else state.selected.delete(entryKey(v));
                 }

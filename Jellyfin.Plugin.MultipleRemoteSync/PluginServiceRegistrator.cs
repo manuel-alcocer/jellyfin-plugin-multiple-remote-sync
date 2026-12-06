@@ -12,6 +12,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<RemoteJellyfinClient>();
         serviceCollection.AddSingleton<LocalLibraryReader>();
         serviceCollection.AddSingleton<LibraryComparer>();
+        serviceCollection.AddSingleton<FolderBrowser>();
         serviceCollection.AddSingleton<TransferManager>();
         serviceCollection.AddSingleton<SyncService>();
         serviceCollection.AddHostedService(sp => sp.GetRequiredService<SyncService>());

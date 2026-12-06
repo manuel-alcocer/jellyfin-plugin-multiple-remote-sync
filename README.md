@@ -59,6 +59,8 @@ The plugin page appears in the dashboard side menu as **Multiple Remote Sync**.
 - **Alternate folders**: custom destinations are remembered and scanned when comparing (by file
   name + size); items found there are reported as "in alternate folder" and never downloaded
   automatically again.
+- **Folder picker**: the "other folder" field opens a server folder browser with suggestions (library folders, alternate folders), lets you create folders and checks Jellyfin can write there.
+- **View**: `# A…Z` letter bar and pages of 100 items; selections are kept across pages and letters.
 - **Destinations**: movies go to `<folder>/<remote movie folder or "Name (Year)">/<remote file name>`,
   music to `<folder>/<Album Artist>/<Album>/<remote file name>`.
 - **Time zone**: schedules use the server's local time. The official Docker image runs in UTC unless

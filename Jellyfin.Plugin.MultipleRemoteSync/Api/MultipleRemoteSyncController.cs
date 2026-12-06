@@ -22,6 +22,7 @@ public class MultipleRemoteSyncController : ControllerBase
     private readonly LibraryComparer _comparer;
     private readonly TransferManager _transfers;
     private readonly SyncService _sync;
+    private readonly FolderBrowser _folders;
     private readonly ILogger<MultipleRemoteSyncController> _logger;
 
     public MultipleRemoteSyncController(
@@ -30,6 +31,7 @@ public class MultipleRemoteSyncController : ControllerBase
         LibraryComparer comparer,
         TransferManager transfers,
         SyncService sync,
+        FolderBrowser folders,
         ILogger<MultipleRemoteSyncController> logger)
     {
         _remoteClient = remoteClient;
@@ -37,6 +39,7 @@ public class MultipleRemoteSyncController : ControllerBase
         _comparer = comparer;
         _transfers = transfers;
         _sync = sync;
+        _folders = folders;
         _logger = logger;
     }
 
@@ -67,6 +70,31 @@ public class MultipleRemoteSyncController : ControllerBase
 
         plugin.SaveConfiguration();
         return NoContent();
+    }
+
+    // ------------------------------------------------------------ folders
+
+    [HttpGet("Folders")]
+    public ActionResult ListFolders([FromQuery] string? path) => Try(() => Ok(_folders.List(path)));
+
+    [HttpPost("Folders")]
+    public ActionResult CreateFolder([FromBody] CreateFolderRequest request) =>
+        Try(() => Ok(new { Path = _folders.Create(request.Parent, request.Name) }));
+
+    [HttpGet("Folders/Writable")]
+    public ActionResult IsFolderWritable([FromQuery] string path) =>
+        Try(() => Ok(new { Path = path, Writable = _folders.IsWritable(path) }));
+
+    private ActionResult Try(Func<ActionResult> func)
+    {
+        try
+        {
+            return func();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { Error = ex.Message });
+        }
     }
 
     [HttpPost("Settings")]
