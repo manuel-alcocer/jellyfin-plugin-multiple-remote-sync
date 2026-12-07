@@ -150,6 +150,9 @@ letter bar and a search box.
 - **Details** shows the list as a table with the media information of both copies; **Mosaic** shows
   a grid of posters and covers (taken from your server, or from the other one when you don't have the
   item). Click a picture to tick it. The choice is remembered in your browser.
+
+![Mosaic view](images/en/09-view-mosaic.png)
+
 - Tick what you want and press **Mark for download**. Ticks are kept when you change page, letter or
   mode; the button shows how many items are ticked in the tab.
 
@@ -178,6 +181,10 @@ TV show syncs work the same way with **View by** **Series** (default), **Seasons
 tick a whole series, expand it into its seasons and each season into its episodes (shown as
 `S01E02 · Title`). The letter is always the series name's. In *Mosaic*, series and seasons show their
 poster and episodes their still image.
+
+![Series view](images/en/10-view-series.png)
+
+![Seasons in mosaic](images/en/11-view-seasons.png)
 
 ## 5. The transfer queue
 

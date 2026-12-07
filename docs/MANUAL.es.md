@@ -150,6 +150,9 @@ letras **Todo # A … Z** y un buscador.
 - **Detalle** muestra la lista como tabla, con la información técnica de las dos copias; **Mosaico**
   muestra una cuadrícula de carteles y portadas (de tu servidor o, si no lo tienes, del otro). Pulsa
   una imagen para marcarla. El navegador recuerda lo que elijas.
+
+![Vista en mosaico](images/es/09-view-mosaic.png)
+
 - Marca lo que quieras y pulsa **Marcar para descargar**. Lo marcado se mantiene aunque cambies de
   página, de letra o de modo; el botón indica cuántos elementos llevas marcados en la pestaña.
 
@@ -178,6 +181,10 @@ Las sincronizaciones de series funcionan igual, con **Ver por** **Series** (por 
 o **Episodios**: marca una serie entera, despliégala en sus temporadas y cada temporada en sus
 episodios (se muestran como `S01E02 · Título`). La letra es siempre la del nombre de la serie. En
 *Mosaico*, series y temporadas muestran su cartel, y los episodios su imagen.
+
+![Vista por series](images/es/10-view-series.png)
+
+![Temporadas en mosaico](images/es/11-view-seasons.png)
 
 ## 5. La cola de transferencias
 

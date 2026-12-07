@@ -40,7 +40,7 @@ The plugin page appears in the dashboard side menu as **Multiple Remote Sync**.
 - 📘 [User manual (English)](docs/MANUAL.en.md)
 - 📗 [Manual de usuario (español)](docs/MANUAL.es.md)
 
-![Albums view](docs/images/en/05-view-albums.png)
+![Mosaic view](docs/images/en/09-view-mosaic.png)
 
 Highlights:
 
