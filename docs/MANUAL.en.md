@@ -6,7 +6,7 @@
 
 Multiple Remote Sync is a Jellyfin plugin for keeping **your own Jellyfin servers** in sync: for
 example your home server and the one at your holiday home, a backup server, or a new server you are
-moving to. It compares your **movies** and **music** libraries with those on your other server,
+moving to. It compares your **movies**, **TV shows** and **music** libraries with those on your other server,
 shows what is missing or different, and downloads what you choose through a queue that works during
 the hours you set.
 
@@ -75,7 +75,7 @@ Press **+ New synchronization**. The form has six steps:
 
 **1 · Credential and libraries**
 
-- Choose the credential and the **type** (movies or music).
+- Choose the credential and the **type** (movies, TV shows or music).
 - Tick **one or more local libraries** and **one or more remote libraries** of that type. All
   libraries on each side are merged and compared with each other:
   - an item in *any* of your local libraries counts as "already have it";
@@ -112,7 +112,7 @@ Press **+ New synchronization**. The form has six steps:
 | Same | You have an identical copy. |
 | Only local | Only you have it (informational, nothing is downloaded). |
 
-**5 · Filter**: text (title, artist, album, file name), year range, minimum resolution (movies),
+**5 · Filter**: text (title, series, artist, album, file name), year range, minimum resolution (movies and TV shows),
 lossless only (music) and, for "Different", only when the remote copy is better.
 
 **6 · Accept**: with *Automatically queue…*, everything matching the kinds and filter is queued after
@@ -169,6 +169,13 @@ For music syncs, **View by** chooses the grouping (default **Albums**):
 
 In *Albums* the letter is the album name's; in *Artists* and *Songs*, the artist's.
 
+### TV shows: series, seasons or episodes
+
+TV show syncs work the same way with **View by** **Series** (default), **Seasons** or **Episodes**:
+tick a whole series, expand it into its seasons and each season into its episodes (shown as
+`S01E02 · Title`). The letter is always the series name's. In *Mosaic*, series and seasons show their
+poster and episodes their still image.
+
 ## 5. The transfer queue
 
 ![Queue](images/en/08-queue.png)
@@ -191,6 +198,8 @@ downloading and moved into place when complete.
 ## How items are matched
 
 - **Movies**: TMDb id, then IMDb id, then title + year.
+- **TV shows**: the episode's TVDb, TMDb or IMDb id, then series (by its TVDb, TMDb or IMDb id, or by
+  name) + season + episode number, then series + season + episode title.
 - **Music**: MusicBrainz track or recording id, then album artist + album + disc + track number,
   then album artist + album + title.
 - Matched items with a different resolution, codec, bitrate, container or size are **Different**.
@@ -199,6 +208,8 @@ downloading and moved into place when complete.
 ## Where files are saved
 
 - Movies: `<folder>/<remote movie folder, or "Name (Year)">/<remote file name>`
+- TV shows: `<folder>/<remote series folder>/<remote season folder>/<remote file name>`, or
+  `<folder>/<Series>/Season NN/<remote file name>` when the remote path doesn't show them.
 - Music: `<folder>/<Album Artist>/<Album>/<remote file name>`
 
 ## FAQ

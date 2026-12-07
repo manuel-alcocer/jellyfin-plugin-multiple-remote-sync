@@ -6,7 +6,7 @@
 
 Multiple Remote Sync es un plugin de Jellyfin para mantener sincronizados **tus propios servidores
 Jellyfin**: por ejemplo el de casa y el de la segunda residencia, un servidor de copia de seguridad o
-uno nuevo al que te estás mudando. Compara tus bibliotecas de **películas** y **música** con las de
+uno nuevo al que te estás mudando. Compara tus bibliotecas de **películas**, **series** y **música** con las de
 tu otro servidor, te enseña qué falta o qué es distinto y descarga lo que elijas mediante una cola
 que trabaja en las horas que tú decidas.
 
@@ -75,7 +75,7 @@ Pulsa **+ Nueva sincronización**. El formulario tiene seis pasos:
 
 **1 · Credencial y bibliotecas**
 
-- Elige la credencial y el **tipo** (películas o música).
+- Elige la credencial y el **tipo** (películas, series o música).
 - Marca **una o varias bibliotecas locales** y **una o varias remotas** de ese tipo. Se juntan todas
   las de cada lado y se comparan entre sí:
   - lo que tengas en *cualquiera* de tus bibliotecas locales cuenta como «ya lo tengo»;
@@ -112,7 +112,7 @@ Pulsa **+ Nueva sincronización**. El formulario tiene seis pasos:
 | Iguales | Lo tienes idéntico. |
 | Solo en local | Solo lo tienes tú (solo consulta, no se descarga nada). |
 
-**5 · Filtro**: texto (título, artista, álbum, archivo), rango de años, resolución mínima (películas),
+**5 · Filtro**: texto (título, serie, artista, álbum, archivo), rango de años, resolución mínima (películas y series),
 solo sin pérdida (música) y, en «Diferentes», solo si el remoto es mejor.
 
 **6 · Aceptar**: si marcas *Encolar automáticamente*, tras cada comparación se encola todo lo que
@@ -169,6 +169,13 @@ En las sincronizaciones de música, **Ver por** permite elegir cómo agrupar (po
 
 En *Álbumes* la letra es la del nombre del álbum; en *Artistas* y *Canciones*, la del artista.
 
+### Series: series, temporadas o episodios
+
+Las sincronizaciones de series funcionan igual, con **Ver por** **Series** (por defecto), **Temporadas**
+o **Episodios**: marca una serie entera, despliégala en sus temporadas y cada temporada en sus
+episodios (se muestran como `S01E02 · Título`). La letra es siempre la del nombre de la serie. En
+*Mosaico*, series y temporadas muestran su cartel, y los episodios su imagen.
+
 ## 5. La cola de transferencias
 
 ![Cola](images/es/08-queue.png)
@@ -191,6 +198,8 @@ como `*.rcpart` y se mueve a su sitio al terminar.
 ## Cómo se comparan los elementos
 
 - **Películas**: por id de TMDb, luego IMDb y, si no hay, por título + año.
+- **Series**: por id del episodio en TVDb, TMDb o IMDb, luego por serie (por su id de TVDb, TMDb o IMDb,
+  o por nombre) + temporada + número de episodio y, por último, por serie + temporada + título del episodio.
 - **Música**: por id de MusicBrainz (pista o grabación), luego por artista del álbum + álbum + disco +
   número de pista y, por último, por artista del álbum + álbum + título.
 - Si coinciden pero cambia resolución, códec, bitrate, contenedor o tamaño, salen como **Diferentes**.
@@ -200,6 +209,8 @@ como `*.rcpart` y se mueve a su sitio al terminar.
 ## Dónde se guardan los archivos
 
 - Películas: `<carpeta>/<carpeta de la película en el remoto, o «Nombre (Año)»>/<nombre del archivo remoto>`
+- Series: `<carpeta>/<carpeta de la serie en el remoto>/<carpeta de la temporada en el remoto>/<nombre del archivo remoto>`,
+  o `<carpeta>/<Serie>/Season NN/<nombre del archivo remoto>` si la ruta remota no las muestra.
 - Música: `<carpeta>/<Artista del álbum>/<Álbum>/<nombre del archivo remoto>`
 
 ## Preguntas frecuentes

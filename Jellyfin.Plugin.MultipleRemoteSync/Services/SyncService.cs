@@ -153,9 +153,9 @@ public sealed class SyncService : IHostedService, IDisposable
             .OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
         var collectionType = locals[0].CollectionType;
-        if (collectionType is not ("movies" or "music"))
+        if (collectionType is not ("movies" or "music" or "tvshows"))
         {
-            throw new ArgumentException("Only movies and music libraries are supported");
+            throw new ArgumentException("Only movies, music and TV show libraries are supported");
         }
 
         if (locals.Any(l => l.CollectionType != collectionType))
@@ -412,7 +412,7 @@ public sealed class SyncService : IHostedService, IDisposable
         if (!string.IsNullOrWhiteSpace(filter.Text))
         {
             var text = filter.Text.Trim();
-            var fields = new[] { item.Name, item.Album, item.AlbumArtist, item.Artist, item.FileName };
+            var fields = new[] { item.Name, item.Album, item.AlbumArtist, item.Artist, item.SeriesName, item.FileName };
             if (!fields.Any(f => f is not null && f.Contains(text, StringComparison.OrdinalIgnoreCase)))
             {
                 return false;

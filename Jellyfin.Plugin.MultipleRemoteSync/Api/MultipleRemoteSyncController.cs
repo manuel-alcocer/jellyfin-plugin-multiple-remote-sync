@@ -246,7 +246,7 @@ public class MultipleRemoteSyncController : ControllerBase
     public Task<ActionResult> GetLibraries([FromQuery] string? serverId, CancellationToken cancellationToken) =>
         Wrap(async () =>
         {
-            var supported = new[] { "movies", "music" };
+            var supported = new[] { "movies", "music", "tvshows" };
             var local = _localReader.GetLibraries().Where(l => supported.Contains(l.CollectionType)).ToList();
             var remote = string.IsNullOrEmpty(serverId)
                 ? []

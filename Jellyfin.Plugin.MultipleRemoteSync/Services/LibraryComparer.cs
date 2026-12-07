@@ -46,7 +46,8 @@ public class LibraryComparer
         {
             "movies" => (BaseItemKind.Movie, "Movie"),
             "music" => (BaseItemKind.Audio, "Audio"),
-            _ => throw new ArgumentException($"Unsupported library type '{collectionType}'. Only movies and music are supported.")
+            "tvshows" => (BaseItemKind.Episode, "Episode"),
+            _ => throw new ArgumentException($"Unsupported library type '{collectionType}'. Only movies, music and TV shows are supported.")
         };
 
         var server = RemoteJellyfinClient.GetServer(request.RemoteServerId);
@@ -225,7 +226,9 @@ public class LibraryComparer
     private static string SortName(MediaEntry e, bool isMusic) =>
         isMusic
             ? $"{e.AlbumArtist ?? e.Artist}|{e.Album}|{e.DiscNumber:D3}|{e.TrackNumber:D4}|{e.Name}"
-            : e.Name;
+            : e.Type == "Episode"
+                ? $"{e.SeriesName}|{e.SeasonNumber:D3}|{e.EpisodeNumber:D4}|{e.Name}"
+                : e.Name;
 
     private static IEnumerable<string> GetKeys(MediaEntry e, bool isMusic)
     {
@@ -248,6 +251,13 @@ public class LibraryComparer
 
             yield return $"title:{artist}|{album}|{Normalize(e.Name)}";
         }
+        else if (e.Type == "Episode")
+        {
+            foreach (var key in GetEpisodeKeys(e))
+            {
+                yield return key;
+            }
+        }
         else
         {
             foreach (var provider in new[] { "Tmdb", "Imdb" })
@@ -259,6 +269,48 @@ public class LibraryComparer
             }
 
             yield return $"title:{Normalize(e.Name)}|{e.Year}";
+        }
+    }
+
+    /// <summary>
+    /// Episode ids first, then series (by provider id or name) + season + episode number, then series + title.
+    /// </summary>
+    private static IEnumerable<string> GetEpisodeKeys(MediaEntry e)
+    {
+        foreach (var provider in new[] { "Tvdb", "Tmdb", "Imdb" })
+        {
+            if (e.ProviderIds.TryGetValue(provider, out var id))
+            {
+                yield return $"episode-{provider.ToLowerInvariant()}:{id.ToLowerInvariant()}";
+            }
+        }
+
+        var series = new List<string>();
+        foreach (var provider in new[] { "Tvdb", "Tmdb", "Imdb" })
+        {
+            if (e.SeriesProviderIds.TryGetValue(provider, out var id))
+            {
+                series.Add($"{provider.ToLowerInvariant()}:{id.ToLowerInvariant()}");
+            }
+        }
+
+        var name = Normalize(e.SeriesName);
+        if (name.Length > 0)
+        {
+            series.Add($"name:{name}");
+        }
+
+        if (e.SeasonNumber is not null && e.EpisodeNumber is not null)
+        {
+            foreach (var s in series)
+            {
+                yield return $"sxe:{s}|{e.SeasonNumber}|{e.EpisodeNumber}";
+            }
+        }
+
+        if (name.Length > 0)
+        {
+            yield return $"episode-title:{name}|{e.SeasonNumber}|{Normalize(e.Name)}";
         }
     }
 

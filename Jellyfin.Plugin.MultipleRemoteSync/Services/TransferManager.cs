@@ -131,9 +131,12 @@ public sealed class TransferManager : IHostedService, IDisposable
         {
             var location = ResolveTargetLocation(request.TargetLocation);
 
-            var folder = remote.Type == "Audio"
-                ? Path.Combine(location, Sanitize(remote.AlbumArtist ?? remote.Artist ?? "Unknown Artist"), Sanitize(remote.Album ?? "Unknown Album"))
-                : Path.Combine(location, Sanitize(RemoteParentFolder(remote) ?? NameWithYear(remote)));
+            var folder = remote.Type switch
+            {
+                "Audio" => Path.Combine(location, Sanitize(remote.AlbumArtist ?? remote.Artist ?? "Unknown Artist"), Sanitize(remote.Album ?? "Unknown Album")),
+                "Episode" => Path.Combine([location, .. EpisodeFolders(remote).Select(Sanitize)]),
+                _ => Path.Combine(location, Sanitize(RemoteParentFolder(remote) ?? NameWithYear(remote)))
+            };
 
             job.TargetPath = Path.Combine(folder, fileName);
             if (File.Exists(job.TargetPath))
@@ -727,10 +730,41 @@ public sealed class TransferManager : IHostedService, IDisposable
         }
     }
 
-    private static string DisplayName(MediaEntry e) =>
-        e.Type == "Audio"
-            ? $"{e.AlbumArtist ?? e.Artist} - {e.Album} - {e.Name}"
-            : NameWithYear(e);
+    private static string DisplayName(MediaEntry e) => e.Type switch
+    {
+        "Audio" => $"{e.AlbumArtist ?? e.Artist} - {e.Album} - {e.Name}",
+        "Episode" => $"{e.SeriesName} - {EpisodeCode(e)} - {e.Name}",
+        _ => NameWithYear(e)
+    };
+
+    /// <summary>"S01E02" (or "S01E02-E03" for multi-episode files).</summary>
+    private static string EpisodeCode(MediaEntry e) =>
+        $"S{e.SeasonNumber ?? 0:D2}E{e.EpisodeNumber ?? 0:D2}" +
+        (e.EpisodeNumberEnd is { } end && end != e.EpisodeNumber ? $"-E{end:D2}" : string.Empty);
+
+    /// <summary>
+    /// Folders of an episode below the destination: the remote ones from the series folder down
+    /// (e.g. "Show (2010)/Season 01"), or "Series/Season NN" when the remote path doesn't show them.
+    /// </summary>
+    private static List<string> EpisodeFolders(MediaEntry e)
+    {
+        var series = LibraryComparer.Normalize(e.SeriesName);
+        if (!string.IsNullOrEmpty(e.Path) && series.Length > 0)
+        {
+            var parts = e.Path.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            // Look for the series folder among the (at most three) folders above the file.
+            for (var i = parts.Length - 2; i >= Math.Max(0, parts.Length - 4); i--)
+            {
+                if (LibraryComparer.Normalize(parts[i]).Contains(series, StringComparison.Ordinal))
+                {
+                    return parts[i..^1].ToList();
+                }
+            }
+        }
+
+        var season = e.SeasonNumber is 0 ? "Specials" : $"Season {e.SeasonNumber ?? 1:D2}";
+        return [e.SeriesName ?? "Unknown Series", season];
+    }
 
     /// <summary>
     /// "Name (Year)", without duplicating the year when the name already ends with it.
@@ -773,9 +807,12 @@ public sealed class TransferManager : IHostedService, IDisposable
         }
 
         var ext = string.IsNullOrEmpty(e.Container) ? "bin" : e.Container.Split(',')[0];
-        var name = e.Type == "Audio"
-            ? (e.TrackNumber is null ? e.Name : $"{e.TrackNumber:D2} - {e.Name}")
-            : NameWithYear(e);
+        var name = e.Type switch
+        {
+            "Audio" => e.TrackNumber is null ? e.Name : $"{e.TrackNumber:D2} - {e.Name}",
+            "Episode" => $"{e.SeriesName} - {EpisodeCode(e)} - {e.Name}",
+            _ => NameWithYear(e)
+        };
         return Sanitize($"{name}.{ext}");
     }
 

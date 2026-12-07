@@ -2,6 +2,7 @@ using Jellyfin.Data.Enums;
 using Jellyfin.Plugin.MultipleRemoteSync.Models;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
 using AudioItem = MediaBrowser.Controller.Entities.Audio.Audio;
@@ -92,7 +93,7 @@ public class LocalLibraryReader
         var entry = new MediaEntry
         {
             Id = item.Id.ToString("N"),
-            Type = item is AudioItem ? "Audio" : item is Movie ? "Movie" : item.GetType().Name,
+            Type = item switch { AudioItem => "Audio", Movie => "Movie", Episode => "Episode", _ => item.GetType().Name },
             Name = item.Name,
             Year = item.ProductionYear,
             Path = item.Path,
@@ -110,6 +111,21 @@ public class LocalLibraryReader
             entry.AlbumArtist = audio.AlbumArtists?.FirstOrDefault();
             entry.Artist = audio.Artists?.FirstOrDefault();
             entry.AlbumId = audio.AlbumEntity?.Id.ToString("N");
+        }
+
+        if (item is Episode episode)
+        {
+            entry.SeriesName = episode.SeriesName;
+            entry.SeriesId = episode.SeriesId == Guid.Empty ? null : episode.SeriesId.ToString("N");
+            entry.SeasonId = episode.SeasonId == Guid.Empty ? null : episode.SeasonId.ToString("N");
+            entry.SeasonNumber = episode.ParentIndexNumber;
+            entry.EpisodeNumber = episode.IndexNumber;
+            entry.EpisodeNumberEnd = episode.IndexNumberEnd;
+            var seriesIds = episode.Series?.ProviderIds;
+            if (seriesIds is not null)
+            {
+                entry.SeriesProviderIds = new Dictionary<string, string>(seriesIds, StringComparer.OrdinalIgnoreCase);
+            }
         }
 
         var source = item.GetMediaSources(false).FirstOrDefault();

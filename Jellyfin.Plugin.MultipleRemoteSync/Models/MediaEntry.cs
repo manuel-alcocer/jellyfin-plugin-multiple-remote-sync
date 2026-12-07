@@ -1,13 +1,13 @@
 namespace Jellyfin.Plugin.MultipleRemoteSync.Models;
 
 /// <summary>
-/// Normalized representation of a media file (movie or audio track) on either server.
+/// Normalized representation of a media file (movie, episode or audio track) on either server.
 /// </summary>
 public class MediaEntry
 {
     public string Id { get; set; } = string.Empty;
 
-    /// <summary>Movie or Audio.</summary>
+    /// <summary>Movie, Episode or Audio.</summary>
     public string Type { get; set; } = string.Empty;
 
     public string Name { get; set; } = string.Empty;
@@ -30,6 +30,25 @@ public class MediaEntry
     public int? TrackNumber { get; set; }
 
     public int? DiscNumber { get; set; }
+
+    // TV specific
+    public string? SeriesName { get; set; }
+
+    /// <summary>Id of the series item on its server (to open the series page).</summary>
+    public string? SeriesId { get; set; }
+
+    /// <summary>Id of the season item on its server (to open the season page).</summary>
+    public string? SeasonId { get; set; }
+
+    public int? SeasonNumber { get; set; }
+
+    public int? EpisodeNumber { get; set; }
+
+    /// <summary>Last episode number of a multi-episode file (S01E01-E02).</summary>
+    public int? EpisodeNumberEnd { get; set; }
+
+    /// <summary>Provider ids of the series (TVDb, TMDb, IMDb), used to match episodes.</summary>
+    public Dictionary<string, string> SeriesProviderIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public Dictionary<string, string> ProviderIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 

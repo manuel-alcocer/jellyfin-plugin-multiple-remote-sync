@@ -92,7 +92,7 @@ public class RemoteJellyfinClient
     }
 
     /// <summary>
-    /// Returns every movie or audio track inside the given remote library.
+    /// Returns every movie, episode or audio track inside the given remote library.
     /// </summary>
     public async Task<List<MediaEntry>> GetItemsAsync(RemoteServer server, string libraryId, string itemType, CancellationToken cancellationToken)
     {
@@ -111,8 +111,14 @@ public class RemoteJellyfinClient
             var count = 0;
             foreach (var item in items.EnumerateArray())
             {
-                result.Add(ParseItem(item));
                 count++;
+                // Missing episodes shown by the remote server are virtual items without a file.
+                if (GetString(item, "LocationType") == "Virtual")
+                {
+                    continue;
+                }
+
+                result.Add(ParseItem(item));
             }
 
             var total = doc.RootElement.TryGetProperty("TotalRecordCount", out var t) ? t.GetInt32() : 0;
@@ -123,7 +129,72 @@ public class RemoteJellyfinClient
             }
         }
 
+        if (itemType == "Episode")
+        {
+            var seriesIds = await GetSeriesProviderIdsAsync(server, libraryId, cancellationToken).ConfigureAwait(false);
+            foreach (var entry in result)
+            {
+                if (entry.SeriesId is not null && seriesIds.TryGetValue(entry.SeriesId, out var ids))
+                {
+                    entry.SeriesProviderIds = ids;
+                }
+            }
+        }
+
         return result;
+    }
+
+    /// <summary>
+    /// Provider ids of every series of a remote library, by series id (episodes don't carry them).
+    /// </summary>
+    private async Task<Dictionary<string, Dictionary<string, string>>> GetSeriesProviderIdsAsync(
+        RemoteServer server, string libraryId, CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+        var startIndex = 0;
+        while (true)
+        {
+            using var doc = await GetJsonWithReauthAsync(
+                server,
+                () => $"Items?userId={server.UserId}&parentId={libraryId}&recursive=true&includeItemTypes=Series" +
+                      $"&fields=ProviderIds&enableImages=false&enableUserData=false&startIndex={startIndex}&limit={PageSize}",
+                cancellationToken).ConfigureAwait(false);
+            var items = doc.RootElement.GetProperty("Items");
+            var count = 0;
+            foreach (var item in items.EnumerateArray())
+            {
+                count++;
+                if (GetString(item, "Id") is { } id)
+                {
+                    result[id] = ReadProviderIds(item);
+                }
+            }
+
+            var total = doc.RootElement.TryGetProperty("TotalRecordCount", out var t) ? t.GetInt32() : 0;
+            startIndex += count;
+            if (count == 0 || startIndex >= total)
+            {
+                return result;
+            }
+        }
+    }
+
+    private static Dictionary<string, string> ReadProviderIds(JsonElement item)
+    {
+        var ids = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (item.TryGetProperty("ProviderIds", out var providers) && providers.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var p in providers.EnumerateObject())
+            {
+                var value = p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString() : null;
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    ids[p.Name] = value;
+                }
+            }
+        }
+
+        return ids;
     }
 
     public async Task<MediaEntry> GetItemAsync(RemoteServer server, string itemId, CancellationToken cancellationToken)
@@ -224,16 +295,16 @@ public class RemoteJellyfinClient
             entry.AlbumArtistId = GetString(albumArtists[0], "Id");
         }
 
-        if (item.TryGetProperty("ProviderIds", out var providers) && providers.ValueKind == JsonValueKind.Object)
+        entry.ProviderIds = ReadProviderIds(item);
+
+        if (entry.Type == "Episode")
         {
-            foreach (var p in providers.EnumerateObject())
-            {
-                var value = p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString() : null;
-                if (!string.IsNullOrWhiteSpace(value))
-                {
-                    entry.ProviderIds[p.Name] = value;
-                }
-            }
+            entry.SeriesName = GetString(item, "SeriesName");
+            entry.SeriesId = GetString(item, "SeriesId");
+            entry.SeasonId = GetString(item, "SeasonId");
+            entry.SeasonNumber = entry.DiscNumber;
+            entry.EpisodeNumber = entry.TrackNumber;
+            entry.EpisodeNumberEnd = GetInt(item, "IndexNumberEnd");
         }
 
         if (item.TryGetProperty("MediaSources", out var sources) && sources.ValueKind == JsonValueKind.Array

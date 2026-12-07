@@ -6,7 +6,7 @@ If this plugin is useful to you, you can support its development with a
 [donation via PayPal](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2). Thank you!
 
 Keep **your own Jellyfin servers** in sync — your home server and the one at your holiday home, a
-backup server, or a new server you are moving to. Compare your **movies** and **music** libraries
+backup server, or a new server you are moving to. Compare your **movies**, **TV shows** and **music** libraries
 with the other server, see what is missing or different, and bring media over through a scheduled
 download queue.
 
@@ -46,6 +46,8 @@ Highlights:
 
 - Several local and remote libraries of the same type per sync; duplicates on the remote side are
   offered once (best copy).
+- TV shows can be browsed by **series** (default), **seasons** or **episodes**, ticking whole series,
+  seasons or single episodes.
 - Music results can be browsed by **albums** (default), **artists** or **songs**, ticking whole
   albums or artists or single songs.
 - **Details** (table) or **Mosaic** (posters and covers) layout.

@@ -119,6 +119,7 @@
         #multipleRemoteSyncPage .rc-tile.selected { background: rgba(0,164,220,.18); outline: 2px solid #00a4dc; }
         #multipleRemoteSyncPage .rc-tile-img { position: relative; aspect-ratio: 2 / 3; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.07); }
         #multipleRemoteSyncPage .rc-tile-img.square { aspect-ratio: 1 / 1; }
+        #multipleRemoteSyncPage .rc-tile-img.wide { aspect-ratio: 16 / 9; }
         #multipleRemoteSyncPage .rc-tile.selectable .rc-tile-img { cursor: pointer; }
         #multipleRemoteSyncPage .rc-tile-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         #multipleRemoteSyncPage .rc-tile-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.6em; opacity: .3; }
@@ -184,7 +185,7 @@
                         <div class="rc-grid">
                             <label class="rc-field"><span data-i18n="credentialRemote"></span><select class="rc-input" id="edServer"></select></label>
                             <label class="rc-field"><span data-i18n="type"></span><select class="rc-input" id="edType">
-                                <option value="movies" data-i18n="movies"></option><option value="music" data-i18n="music"></option></select></label>
+                                <option value="movies" data-i18n="movies"></option><option value="tvshows" data-i18n="tvshows"></option><option value="music" data-i18n="music"></option></select></label>
                             <label class="rc-field"><span data-i18n="nameOptional"></span><input class="rc-input" type="text" id="edName" data-i18n-placeholder="nameAuto" /></label>
                         </div>
                         <div class="rc-grid rc-top" style="margin-top:.8em">
@@ -375,7 +376,7 @@
                     username: 'Username', password: 'Password', testAndSave: 'Test and save', cancel: 'Cancel', server: 'Server', status: 'Status',
                     syncsTitle: 'Synchronizations', syncNew: '+ New synchronization', syncNewTitle: 'New synchronization',
                     step1: 'Credential and libraries to compare', credentialRemote: 'Credential (remote server)', type: 'Type',
-                    movies: 'Movies', music: 'Music', nameOptional: 'Name (optional)', nameAuto: 'Generated automatically',
+                    movies: 'Movies', music: 'Music', tvshows: 'TV shows', nameOptional: 'Name (optional)', nameAuto: 'Generated automatically',
                     localLibs: 'Local libraries (one or more)', remoteLibs: 'Remote libraries (one or more)',
                     libsHint: 'All local and all remote libraries are merged and compared with each other: anything in any local library counts as "already have it", and an item found in several remote libraries is offered once (the best copy).',
                     step2: 'Where to download', destLibrary: 'Into the library', libFolder: 'Library folder', destCustom: 'Into another folder',
@@ -426,15 +427,17 @@
                     dtFilter: 'Filter', dtLast: 'Last comparison', dtQueued: 'Queued', autoQueueOn: 'auto queue', downloading: 'downloading',
                     compareNow: 'Compare now', downloadNow: 'Download now', downloadNowTitle: 'Download the queued items now, without waiting for the window',
                     view: 'View', noSyncs: 'No synchronizations yet. Press "+ New synchronization".', syncDeleted: 'Synchronization "{0}" deleted',
-                    viewTitle: 'View: {0}', unknownArtist: 'Unknown artist', unknownAlbum: 'Unknown album',
+                    viewTitle: 'View: {0}', unknownArtist: 'Unknown artist', unknownAlbum: 'Unknown album', unknownSeries: 'Unknown series', seasonN: 'Season {0}', specials: 'Specials',
                     modeAlbums: 'Albums', modeArtists: 'Artists', modeSongs: 'Songs', all: 'All',
                     layoutDetails: 'Details', layoutMosaic: 'Mosaic', selectPageShort: 'Select page',
                     viewInfo: 'Result of the last comparison with this synchronization\'s kinds and filter. What you mark will be downloaded {0} from {1} to {2} ({3}), or when you press "Download now".',
                     intoPath: 'into {0}', intoLibrary: 'into the library', viewBy: 'View by:', nothingHere: 'Nothing in this tab',
-                    nAlbums: 'albums', nArtists: 'artists', nSongs: 'songs', nItems: 'items',
+                    nAlbums: 'albums', nArtists: 'artists', nSongs: 'songs', nItems: 'items', nSeries: 'series', nSeasons: 'seasons', nEpisodes: 'episodes',
+                    modeSeries: 'Series', modeSeasons: 'Seasons', modeEpisodes: 'Episodes',
                     showing: 'Showing {0}–{1} of {2} {3}', letterSuffix: ' (letter {0})', remoteBetter: 'Remote better', copyAt: 'Copy at: {0}',
                     songsAbbrOne: '1 song', songsAbbr: '{0} songs', withBetter: '{0} with remote better', inAlt: '{0} in alternate folder', markN: 'Mark {0} songs',
                     collapse: 'Collapse', expand: 'Expand', songOne: '1 song', songMany: '{0} songs', albumOne: '1 album', albumMany: '{0} albums',
+                    episodeOne: '1 episode', episodeMany: '{0} episodes', seasonOne: '1 season', seasonMany: '{0} seasons',
                     markForDownload: 'Mark for download', adding: 'Adding {0} items to the queue…', marked: '{0} items marked for download',
                     errorsN: '{0} errors: {1}', pausedPrefix: 'Paused · ', inQueue: '{0} queued', queueSize: ' · {0} to download', waitingN: ' ({0} waiting for their window)',
                     downloadingX: ' · downloading: {0}', moveUp: 'Move up', moveDown: 'Move down', runNow: 'Run now',
@@ -447,7 +450,7 @@
                     username: 'Usuario', password: 'Contraseña', testAndSave: 'Probar y guardar', cancel: 'Cancelar', server: 'Servidor', status: 'Estado',
                     syncsTitle: 'Sincronizaciones', syncNew: '+ Nueva sincronización', syncNewTitle: 'Nueva sincronización',
                     step1: 'Credencial y bibliotecas a comparar', credentialRemote: 'Credencial (servidor remoto)', type: 'Tipo',
-                    movies: 'Películas', music: 'Música', nameOptional: 'Nombre (opcional)', nameAuto: 'Se genera automáticamente',
+                    movies: 'Películas', music: 'Música', tvshows: 'Series', nameOptional: 'Nombre (opcional)', nameAuto: 'Se genera automáticamente',
                     localLibs: 'Bibliotecas locales (una o varias)', remoteLibs: 'Bibliotecas remotas (una o varias)',
                     libsHint: 'Se juntan todas las locales y todas las remotas y se comparan entre sí: lo que tengas en cualquiera de las locales cuenta como «ya lo tengo», y si algo está en varias remotas se propone una sola vez (la mejor copia).',
                     step2: 'Dónde descargar', destLibrary: 'En la biblioteca', libFolder: 'Carpeta de la biblioteca', destCustom: 'En otra carpeta',
@@ -498,15 +501,17 @@
                     dtFilter: 'Filtro', dtLast: 'Última comparación', dtQueued: 'En cola', autoQueueOn: 'encolado automático', downloading: 'descargando',
                     compareNow: 'Comparar ahora', downloadNow: 'Descargar ahora', downloadNowTitle: 'Descargar ya lo encolado, sin esperar a la franja',
                     view: 'Ver', noSyncs: 'No hay sincronizaciones. Pulsa «+ Nueva sincronización».', syncDeleted: 'Sincronización «{0}» eliminada',
-                    viewTitle: 'Ver: {0}', unknownArtist: 'Artista desconocido', unknownAlbum: 'Álbum desconocido',
+                    viewTitle: 'Ver: {0}', unknownArtist: 'Artista desconocido', unknownAlbum: 'Álbum desconocido', unknownSeries: 'Serie desconocida', seasonN: 'Temporada {0}', specials: 'Especiales',
                     modeAlbums: 'Álbumes', modeArtists: 'Artistas', modeSongs: 'Canciones', all: 'Todo',
                     layoutDetails: 'Detalle', layoutMosaic: 'Mosaico', selectPageShort: 'Seleccionar página',
                     viewInfo: 'Resultado de la última comparación con el tipo y filtro de esta sincronización. Lo que marques se descargará {0} de {1} a {2} ({3}), o al pulsar «Descargar ahora».',
                     intoPath: 'en {0}', intoLibrary: 'en la biblioteca', viewBy: 'Ver por:', nothingHere: 'Nada en esta pestaña',
-                    nAlbums: 'álbumes', nArtists: 'artistas', nSongs: 'canciones', nItems: 'elementos',
+                    nAlbums: 'álbumes', nArtists: 'artistas', nSongs: 'canciones', nItems: 'elementos', nSeries: 'series', nSeasons: 'temporadas', nEpisodes: 'episodios',
+                    modeSeries: 'Series', modeSeasons: 'Temporadas', modeEpisodes: 'Episodios',
                     showing: 'Mostrando {0}–{1} de {2} {3}', letterSuffix: ' (letra {0})', remoteBetter: 'Remoto mejor', copyAt: 'Copia en: {0}',
                     songsAbbrOne: '1 canc.', songsAbbr: '{0} canc.', withBetter: '{0} con remoto mejor', inAlt: '{0} en carpeta alternativa', markN: 'Marcar {0} canciones',
                     collapse: 'Plegar', expand: 'Desplegar', songOne: '1 canción', songMany: '{0} canciones', albumOne: '1 álbum', albumMany: '{0} álbumes',
+                    episodeOne: '1 episodio', episodeMany: '{0} episodios', seasonOne: '1 temporada', seasonMany: '{0} temporadas',
                     markForDownload: 'Marcar para descargar', adding: 'Añadiendo {0} elementos a la cola…', marked: '{0} elementos marcados para descargar',
                     errorsN: '{0} errores: {1}', pausedPrefix: 'En pausa · ', inQueue: '{0} en cola', queueSize: ' · {0} por descargar', waitingN: ' ({0} esperando su franja)',
                     downloadingX: ' · descargando: {0}', moveUp: 'Subir', moveDown: 'Bajar', runNow: 'Ejecutar ahora',
@@ -528,7 +533,7 @@
                 [/^Select at least one local library$/, 'Marca al menos una biblioteca local'],
                 [/^Select at least one remote library$/, 'Marca al menos una biblioteca remota'],
                 [/^Select at least one kind of difference$/, 'Elige al menos un tipo de diferencia'],
-                [/^Only movies and music libraries are supported\.?$/, 'Solo se admiten bibliotecas de películas y música'],
+                [/^Only movies, music and TV show libraries are supported\.?$/, 'Solo se admiten bibliotecas de películas, música y series'],
                 [/^All (local )?libraries (of a comparison )?must be of the same type$/, 'Todas las bibliotecas deben ser del mismo tipo'],
                 [/^Local and remote libraries must be of the same type$/, 'Las bibliotecas locales y remotas deben ser del mismo tipo'],
                 [/^The local libraries have no folders$/, 'Las bibliotecas locales no tienen carpetas'],
@@ -587,7 +592,7 @@
                 tab: null,
                 selected: new Set(),
                 letter: null,        // null = all
-                musicMode: 'albums', // albums | artists | songs (music syncs only)
+                groupMode: 'albums', // albums | artists | songs (music syncs only)
                 layout: localStorage.getItem('multipleRemoteSync.viewLayout') === 'mosaic' ? 'mosaic' : 'details',
                 expanded: new Set(), // expanded album/artist group keys
                 groupIndex: new Map(),
@@ -668,7 +673,9 @@
                 const item = entry.Remote || entry.Local;
                 const href = entry.Remote ? remoteLink(entry.Remote.Id) : localLink(entry.Local.Id);
                 let main;
-                if (item.Type === 'Audio') {
+                if (item.Type === 'Episode') {
+                    main = esc(episodeCode(item) + ' · ' + item.Name) + '</a><div class="rc-muted">' + esc(artistOf(item) + ' — ' + albumOf(item)) + '</div>';
+                } else if (item.Type === 'Audio') {
                     const track = item.TrackNumber ? String(item.TrackNumber).padStart(2, '0') + '. ' : '';
                     main = esc(track + item.Name) + '</a><div class="rc-muted">' + esc((item.AlbumArtist || item.Artist || '') + ' — ' + (item.Album || '')) + '</div>';
                 } else {
@@ -841,7 +848,7 @@
                 $('#rcEditor').classList.remove('rc-hidden');
                 await reloadEditorLibraries();
                 const types = new Set(state.localLibs.map(l => l.CollectionType));
-                $('#edType').value = sync ? sync.CollectionType : (types.has('movies') || !types.size ? 'movies' : 'music');
+                $('#edType').value = sync ? sync.CollectionType : (['movies', 'tvshows', 'music'].find(x => types.has(x)) || 'movies');
                 onTypeChanged(sync);
 
                 $('#edName').value = sync ? sync.Name : '';
@@ -1100,7 +1107,7 @@
                     const types = STATUS_ORDER.filter(k => s.Statuses.includes(k)).map(k => '<span class="rc-pill">' + STATUS_INFO[k].label + '</span>').join('');
                     return '<div class="rc-card">' +
                         '<div class="rc-card-title">' + esc(s.Name) + '</div>' +
-                        '<div class="rc-muted">' + esc(s.LocalName) + ' ↔ ' + esc(s.RemoteName) + ' · ' + (s.CollectionType === 'music' ? t('music') : t('movies')).toLowerCase() + '</div>' +
+                        '<div class="rc-muted">' + esc(s.LocalName) + ' ↔ ' + esc(s.RemoteName) + ' · ' + typeLabel(s.CollectionType).toLowerCase() + '</div>' +
                         '<dl>' +
                         '<dt>' + t('dtCredential') + '</dt><dd>' + credentialLabel(s.RemoteServerId) + '</dd>' +
                         '<dt>' + t('dtDestination') + '</dt><dd>' + dest + '</dd>' +
@@ -1162,7 +1169,7 @@
                     state.selected.clear();
                     state.letter = null;
                     state.page = 0;
-                    state.musicMode = 'albums';
+                    state.groupMode = DEFAULT_GROUP_MODE[sync.CollectionType] || 'albums';
                     state.expanded.clear();
                     const counts = countByStatus();
                     state.tab = STATUS_ORDER.find(k => sync.Statuses.includes(k) && counts[k]) || STATUS_ORDER.find(k => sync.Statuses.includes(k));
@@ -1193,7 +1200,7 @@
             // First letter of the name the list is sorted by (album artist for music); '#' for anything else.
             function letterOf(v) {
                 const m = v.Entry.Remote || v.Entry.Local;
-                const name = m.Type === 'Audio' ? (m.AlbumArtist || m.Artist || m.Name) : m.Name;
+                const name = m.Type === 'Audio' || m.Type === 'Episode' ? artistOf(m) : m.Name;
                 const c = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().charAt(0).toUpperCase();
                 return c >= 'A' && c <= 'Z' ? c : '#';
             }
@@ -1208,19 +1215,35 @@
                 return tabEntries().filter(v => {
                     if (!q) return true;
                     const m = v.Entry.Remote || v.Entry.Local;
-                    return [m.Name, m.Album, m.AlbumArtist, m.Artist, m.FileName, m.Year].some(x => x && String(x).toLowerCase().includes(q));
+                    return [m.Name, m.Album, m.AlbumArtist, m.Artist, m.SeriesName, m.FileName, m.Year].some(x => x && String(x).toLowerCase().includes(q));
                 });
             }
 
-            const MUSIC_MODES = [{ key: 'albums', label: t('modeAlbums') }, { key: 'artists', label: t('modeArtists') }, { key: 'songs', label: t('modeSongs') }];
+            // Grouped views share the same three levels: artist/series ("artists"), album/season ("albums") and song/episode ("songs").
+            const GROUP_MODES = {
+                music: [{ key: 'albums', label: t('modeAlbums') }, { key: 'artists', label: t('modeArtists') }, { key: 'songs', label: t('modeSongs') }],
+                tvshows: [{ key: 'artists', label: t('modeSeries') }, { key: 'albums', label: t('modeSeasons') }, { key: 'songs', label: t('modeEpisodes') }]
+            };
+            const DEFAULT_GROUP_MODE = { music: 'albums', tvshows: 'artists' };
+            function isGrouped() { return !!GROUP_MODES[state.view.sync.CollectionType]; }
+            function isTv() { return state.view.sync.CollectionType === 'tvshows'; }
+            function typeLabel(type) { return type === 'music' ? t('music') : type === 'tvshows' ? t('tvshows') : t('movies'); }
+            function episodeCode(m) {
+                const two = n => String(n || 0).padStart(2, '0');
+                return 'S' + two(m.SeasonNumber) + 'E' + two(m.EpisodeNumber) +
+                    (m.EpisodeNumberEnd && m.EpisodeNumberEnd !== m.EpisodeNumber ? '-E' + two(m.EpisodeNumberEnd) : '');
+            }
             const collator = new Intl.Collator(LOCALE, { sensitivity: 'base', numeric: true });
 
-            function viewMode() { return state.view.sync.CollectionType === 'music' ? state.musicMode : 'songs'; }
+            function viewMode() { return isGrouped() ? state.groupMode : 'songs'; }
             function itemOf(v) { return v.Entry.Remote || v.Entry.Local; }
             function plain(text) { return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
             function initialOf(text) { const c = plain(text).charAt(0).toUpperCase(); return c >= 'A' && c <= 'Z' ? c : '#'; }
-            function artistOf(m) { return m.AlbumArtist || m.Artist || t('unknownArtist'); }
-            function albumOf(m) { return m.Album || t('unknownAlbum'); }
+            function artistOf(m) { return m.Type === 'Episode' ? (m.SeriesName || t('unknownSeries')) : (m.AlbumArtist || m.Artist || t('unknownArtist')); }
+            function albumOf(m) {
+                if (m.Type === 'Episode') return m.SeasonNumber === 0 ? t('specials') : t('seasonN', m.SeasonNumber == null ? '?' : m.SeasonNumber);
+                return m.Album || t('unknownAlbum');
+            }
             function byName(a, b) { return collator.compare(plain(a.name), plain(b.name)); }
 
             function trackOrder(a, b) {
@@ -1234,13 +1257,16 @@
                     const m = itemOf(v);
                     const key = 'al:' + plain(artistOf(m)).toLowerCase() + '|' + plain(albumOf(m)).toLowerCase();
                     let g = map.get(key);
-                    if (!g) map.set(key, g = { type: 'album', key, name: albumOf(m), artist: artistOf(m), year: null, entries: [] });
+                    if (!g) map.set(key, g = { type: 'album', key, name: albumOf(m), artist: artistOf(m), year: null, season: m.Type === 'Episode' ? (m.SeasonNumber ?? 9999) : null, entries: [] });
                     g.entries.push(v);
                     if (m.Year && (!g.year || m.Year < g.year)) g.year = m.Year;
                 }
                 const list = [...map.values()];
                 for (const g of list) g.entries.sort(trackOrder);
-                return list.sort((a, b) => byName(a, b) || collator.compare(a.artist, b.artist));
+                // Seasons: by series, then season number. Albums: by name, then artist.
+                return list.sort((a, b) => a.season !== null
+                    ? collator.compare(plain(a.artist), plain(b.artist)) || a.season - b.season
+                    : byName(a, b) || collator.compare(a.artist, b.artist));
             }
 
             function groupArtists(entries) {
@@ -1253,7 +1279,7 @@
                     g.entries.push(v);
                 }
                 const list = [...map.values()];
-                for (const g of list) g.albums = groupAlbums(g.entries).sort((a, b) => (a.year || 9999) - (b.year || 9999) || byName(a, b));
+                for (const g of list) g.albums = groupAlbums(g.entries).sort((a, b) => a.season !== null ? a.season - b.season : (a.year || 9999) - (b.year || 9999) || byName(a, b));
                 return list.sort(byName);
             }
 
@@ -1267,7 +1293,7 @@
                 }
             }
 
-            function unitLetter(u) { return u.type === 'song' ? letterOf(u.v) : initialOf(u.name); }
+            function unitLetter(u) { return u.type === 'song' ? letterOf(u.v) : initialOf(u.season != null ? u.artist : u.name); }
 
             function visibleUnits() {
                 const list = allUnits();
@@ -1323,9 +1349,10 @@
                     STATUS_INFO[k].label + ' (' + (counts[k] || 0) + ')</button>').join('');
 
                 const isMusic = sync.CollectionType === 'music';
-                $('#rcModes').classList.toggle('rc-hidden', !isMusic);
-                $('#rcModes').innerHTML = '<span class="rc-muted">' + t('viewBy') + '</span>' + MUSIC_MODES.map(m =>
-                    '<button type="button" class="rc-tab' + (m.key === state.musicMode ? ' active' : '') + '" data-mode="' + m.key + '">' + m.label + '</button>').join('');
+                const modes = GROUP_MODES[sync.CollectionType] || [];
+                $('#rcModes').classList.toggle('rc-hidden', !modes.length);
+                $('#rcModes').innerHTML = '<span class="rc-muted">' + t('viewBy') + '</span>' + modes.map(m =>
+                    '<button type="button" class="rc-tab' + (m.key === state.groupMode ? ' active' : '') + '" data-mode="' + m.key + '">' + m.label + '</button>').join('');
 
                 renderLetters();
                 const visible = visibleUnits();
@@ -1351,7 +1378,8 @@
                 $('#rcSelectAll').checked = allSelected;
                 $('#rcSelectAllTilesWrap').classList.toggle('rc-hidden', !mosaic || !selectable.length);
                 $('#rcSelectAllTiles').checked = allSelected;
-                const noun = { albums: t('nAlbums'), artists: t('nArtists'), songs: isMusic ? t('nSongs') : t('nItems') }[viewMode()];
+                const noun = isTv() ? { albums: t('nSeasons'), artists: t('nSeries'), songs: t('nEpisodes') }[viewMode()]
+                    : { albums: t('nAlbums'), artists: t('nArtists'), songs: isMusic ? t('nSongs') : t('nItems') }[viewMode()];
                 $('#rcShown').textContent = visible.length
                     ? t('showing', state.page * PAGE_SIZE + 1, state.page * PAGE_SIZE + shown.length, visible.length, noun) +
                       (state.letter ? t('letterSuffix', state.letter) : '')
@@ -1386,6 +1414,12 @@
             function groupSummary(items) {
                 items = items.filter(Boolean);
                 if (!items.length) return '<span class="rc-muted">—</span>';
+                if (items[0].Type === 'Episode') {
+                    const heights = [...new Set(items.map(m => m.Height).filter(Boolean))].sort((a, b) => b - a).map(h => h + 'p');
+                    const codecs = [...new Set(items.map(m => m.VideoCodec).filter(Boolean))];
+                    return '<div>' + esc([countText(items.length, true), heights.join('/'), codecs.join('/')].filter(Boolean).join(' · ')) + '</div>' +
+                        '<div class="rc-muted">' + fmtSize(items.reduce((s, m) => s + (m.Size || 0), 0)) + '</div>';
+                }
                 const formats = [...new Set(items.map(m => String(m.AudioCodec || m.Container || '').toUpperCase()).filter(Boolean))];
                 const kbps = items.map(m => m.Bitrate || 0).filter(b => b > 0);
                 const avg = kbps.length ? Math.round(kbps.reduce((a, b) => a + b, 0) / kbps.length / 1000) + ' kbps' : '';
@@ -1412,7 +1446,8 @@
             }
 
             function groupLinks(g) {
-                const field = g.type === 'album' ? 'AlbumId' : 'AlbumArtistId';
+                const tv = isTv();
+                const field = g.type === 'album' ? (tv ? 'SeasonId' : 'AlbumId') : (tv ? 'SeriesId' : 'AlbumArtistId');
                 const local = g.entries.map(v => v.Entry.Local && v.Entry.Local[field]).find(Boolean);
                 const remote = g.entries.map(v => v.Entry.Remote && v.Entry.Remote[field]).find(Boolean);
                 let html = '<div>';
@@ -1429,7 +1464,11 @@
                     (n > 0 && n < sel.length ? ' data-partial="1"' : '') + ' title="' + t('markN', sel.length) + '">';
             }
 
-            function songsText(n) { return n === 1 ? t('songOne') : t('songMany', n); }
+            function countText(n, episodes) {
+                return episodes ? (n === 1 ? t('episodeOne') : t('episodeMany', n)) : (n === 1 ? t('songOne') : t('songMany', n));
+            }
+            function songsText(n) { return countText(n, isTv()); }
+            function albumsText(n) { return isTv() ? (n === 1 ? t('seasonOne') : t('seasonMany', n)) : (n === 1 ? t('albumOne') : t('albumMany', n)); }
 
             function groupRows(g, level) {
                 state.groupIndex.set(g.key, g);
@@ -1440,7 +1479,7 @@
                         (level === 0 ? '<div class="rc-muted">' + esc(g.artist) + '</div>' : '') +
                         '<div class="rc-muted">' + songsText(g.entries.length) + '</div>';
                 } else {
-                    title = '<b>' + esc(g.name) + '</b><div class="rc-muted">' + (g.albums.length === 1 ? t('albumOne') : t('albumMany', g.albums.length)) +
+                    title = '<b>' + esc(g.name) + '</b><div class="rc-muted">' + albumsText(g.albums.length) +
                         ' · ' + songsText(g.entries.length) + '</div>';
                 }
                 let html = '<tr class="rc-group">' +
@@ -1479,11 +1518,12 @@
                 return entries.map(v => v.Entry[side] && v.Entry[side][field]).find(Boolean);
             }
 
-            function tileImage(urls, square, placeholder, checkbox, badge) {
+            // shape: '' (poster 2:3), 'square' (covers) or 'wide' (16:9 episode stills).
+            function tileImage(urls, shape, placeholder, checkbox, badge) {
                 const img = urls.length
                     ? '<img loading="lazy" alt="" src="' + esc(urls[0]) + '" data-next="' + esc(urls.slice(1).join(' ')) + '">'
                     : '';
-                return '<div class="rc-tile-img' + (square ? ' square' : '') + '"><span class="rc-tile-ph">' + placeholder + '</span>' + img +
+                return '<div class="rc-tile-img' + (shape ? ' ' + shape : '') + '"><span class="rc-tile-ph">' + placeholder + '</span>' + img +
                     checkbox + (badge ? '<span class="rc-tile-badge" title="' + esc(badge.title) + '">' + esc(badge.text) + '</span>' : '') + '</div>';
             }
 
@@ -1493,13 +1533,17 @@
                 const sel = u.entries.filter(isSelectable);
                 const selected = sel.length > 0 && sel.every(v => state.selected.has(entryKey(v)));
                 const better = u.entries.filter(v => v.Entry.RemoteIsBetter).length;
-                const localIds = u.type === 'album' ? [firstOf(u.entries, 'Local', 'AlbumId')] : [firstOf(u.entries, 'Local', 'AlbumArtistId'), firstOf(u.entries, 'Local', 'AlbumId')];
-                const remoteIds = u.type === 'album' ? [firstOf(u.entries, 'Remote', 'AlbumId')] : [firstOf(u.entries, 'Remote', 'AlbumArtistId'), firstOf(u.entries, 'Remote', 'AlbumId')];
+                const tv = isTv();
+                const fields = u.type === 'album'
+                    ? (tv ? ['SeasonId', 'SeriesId'] : ['AlbumId'])
+                    : (tv ? ['SeriesId'] : ['AlbumArtistId', 'AlbumId']);
+                const localIds = fields.map(f => firstOf(u.entries, 'Local', f));
+                const remoteIds = fields.map(f => firstOf(u.entries, 'Remote', f));
                 const sub = u.type === 'album'
                     ? '<div class="rc-muted rc-ellipsis" title="' + esc(u.artist) + '">' + esc(u.artist) + (u.year ? ' · ' + u.year : '') + '</div>'
-                    : '<div class="rc-muted">' + (u.albums.length === 1 ? t('albumOne') : t('albumMany', u.albums.length)) + '</div>';
+                    : '<div class="rc-muted">' + albumsText(u.albums.length) + '</div>';
                 return '<div class="rc-tile' + (sel.length ? ' selectable' : '') + (selected ? ' selected' : '') + '">' +
-                    tileImage(imageUrls(localIds, remoteIds), true, u.type === 'album' ? '💿' : '🎤', groupCheckbox(u),
+                    tileImage(imageUrls(localIds, remoteIds), tv ? '' : 'square', tv ? '📺' : u.type === 'album' ? '💿' : '🎤', groupCheckbox(u),
                         better ? { text: '★ ' + better, title: t('withBetter', better) } : null) +
                     '<div class="rc-tile-body"><span class="rc-tile-title" title="' + esc(u.name) + '">' + esc(u.name) + '</span>' + sub +
                     '<div class="rc-muted">' + songsText(u.entries.length) + '</div>' + groupStateHtml(u) + groupLinks(u) + '</div></div>';
@@ -1507,15 +1551,18 @@
 
             function entryTile(v) {
                 const e = v.Entry, m = itemOf(v), key = entryKey(v);
-                const audio = m.Type === 'Audio';
+                const audio = m.Type === 'Audio', episode = m.Type === 'Episode';
                 const href = e.Remote ? remoteLink(e.Remote.Id) : localLink(e.Local.Id);
                 const urls = audio
                     ? imageUrls([e.Local && (e.Local.AlbumId || e.Local.Id)], [e.Remote && (e.Remote.AlbumId || e.Remote.Id)])
-                    : imageUrls([e.Local && e.Local.Id], [e.Remote && e.Remote.Id]);
+                    : episode
+                        ? imageUrls([e.Local && e.Local.Id, e.Local && e.Local.SeasonId, e.Local && e.Local.SeriesId], [e.Remote && e.Remote.Id, e.Remote && e.Remote.SeasonId, e.Remote && e.Remote.SeriesId])
+                        : imageUrls([e.Local && e.Local.Id], [e.Remote && e.Remote.Id]);
                 const checkbox = isSelectable(v) ? '<input type="checkbox" class="rc-sel" data-key="' + esc(key) + '"' + (state.selected.has(key) ? ' checked' : '') + '>' : '';
                 const hasYear = m.Year && !String(m.Name).endsWith('(' + m.Year + ')');
                 const sub = audio
                     ? esc(artistOf(m)) + ' — ' + esc(albumOf(m))
+                    : episode ? esc(artistOf(m)) + ' · ' + esc(episodeCode(m))
                     : [hasYear ? m.Year : '', m.Height ? m.Height + 'p' : ''].filter(Boolean).join(' · ');
                 let links = '<div>';
                 if (e.Local) links += '<a class="rc-link" target="_blank" rel="noopener" href="' + esc(localLink(e.Local.Id)) + '" title="' + t('openLocal') + '">' + t('linkLocal') + '</a>';
@@ -1523,7 +1570,7 @@
                 links += '</div>';
                 return '<div class="rc-tile' + (checkbox ? ' selectable' : '') + (state.selected.has(key) && checkbox ? ' selected' : '') + '"' +
                     (e.Differences.length ? ' title="' + esc(e.Differences.map(tServer).join('\n')) + '"' : '') + '>' +
-                    tileImage(urls, audio, audio ? '🎵' : '🎬', checkbox, e.RemoteIsBetter ? { text: '★', title: t('remoteBetter') } : null) +
+                    tileImage(urls, audio ? 'square' : episode ? 'wide' : '', audio ? '🎵' : episode ? '📺' : '🎬', checkbox, e.RemoteIsBetter ? { text: '★', title: t('remoteBetter') } : null) +
                     '<div class="rc-tile-body"><a class="rc-title rc-tile-title" target="_blank" rel="noopener" href="' + esc(href || '#') + '" title="' + esc(m.Name) + '">' + esc(m.Name) + '</a>' +
                     (sub ? '<div class="rc-muted rc-ellipsis">' + sub + '</div>' : '') +
                     '<div>' + stateHtml(v) + '</div>' + links + '</div></div>';
@@ -1765,8 +1812,8 @@
             });
             $('#rcModes').addEventListener('click', (ev) => {
                 const b = ev.target.closest('[data-mode]');
-                if (!b || b.dataset.mode === state.musicMode) return;
-                state.musicMode = b.dataset.mode;
+                if (!b || b.dataset.mode === state.groupMode) return;
+                state.groupMode = b.dataset.mode;
                 state.letter = null;
                 state.page = 0;
                 state.expanded.clear();
