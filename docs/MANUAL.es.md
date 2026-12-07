@@ -102,7 +102,7 @@ Pulsa **+ Nueva sincronización**. El formulario tiene seis pasos:
 - **Descargas**: días y franja *desde–hasta*. Si «hasta» es anterior a «desde», la franja acaba al día
   siguiente (por ejemplo, 23:00–06:00).
 
-**4 · Tipo de diferencias** que te interesan:
+**4 · Tipo de diferencias** que te interesan (**Todos** marca o desmarca todos):
 
 | Tipo | Significado |
 |---|---|
@@ -111,6 +111,9 @@ Pulsa **+ Nueva sincronización**. El formulario tiene seis pasos:
 | En carpeta alternativa | Ya está descargado en una carpeta que no es de la biblioteca. |
 | Iguales | Lo tienes idéntico. |
 | Solo en local | Solo lo tienes tú (solo consulta, no se descarga nada). |
+
+Los tipos que marques son las pestañas que ves en **Ver**, lo que cuenta la tarjeta de la
+sincronización y lo que encola *Encolar automáticamente*. Lo que no marques ni se muestra ni se descarga.
 
 **5 · Filtro**: texto (título, serie, artista, álbum, archivo), rango de años, resolución mínima (películas y series),
 solo sin pérdida (música) y, en «Diferentes», solo si el remoto es mejor.

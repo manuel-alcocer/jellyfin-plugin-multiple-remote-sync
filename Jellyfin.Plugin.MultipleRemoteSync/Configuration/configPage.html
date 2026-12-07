@@ -398,7 +398,7 @@
                     stOnlyRemote: 'Only remote', hintOnlyRemote: "you don't have it", stDifferent: 'Different', hintDifferent: 'you have it, but different',
                     stInAlternatePath: 'In alternate folder', hintInAlternatePath: 'already downloaded outside the library',
                     stSame: 'Same', hintSame: 'identical', stOnlyLocal: 'Only local', hintOnlyLocal: 'informational',
-                    actDownload: 'Download', actReplace: 'Replace',
+                    actDownload: 'Download', actReplace: 'Replace', allKinds: 'All',
                     qQueued: 'Queued', qRunning: 'Downloading', qCompleted: 'Completed', qFailed: 'Failed', qCancelled: 'Cancelled',
                     daysShort: 'M,T,W,T,F,S,S', daysLong: 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday',
                     noDays: 'no days', everyDay: 'every day',
@@ -472,7 +472,7 @@
                     stOnlyRemote: 'Solo en remoto', hintOnlyRemote: 'no lo tienes', stDifferent: 'Diferentes', hintDifferent: 'lo tienes, pero distinto',
                     stInAlternatePath: 'En carpeta alternativa', hintInAlternatePath: 'ya descargado fuera de la biblioteca',
                     stSame: 'Iguales', hintSame: 'idénticos', stOnlyLocal: 'Solo en local', hintOnlyLocal: 'solo consulta',
-                    actDownload: 'Descargar', actReplace: 'Reemplazar',
+                    actDownload: 'Descargar', actReplace: 'Reemplazar', allKinds: 'Todos',
                     qQueued: 'En cola', qRunning: 'Descargando', qCompleted: 'Completado', qFailed: 'Error', qCancelled: 'Cancelado',
                     daysShort: 'L,M,X,J,V,S,D', daysLong: 'Lunes,Martes,Miércoles,Jueves,Viernes,Sábado,Domingo',
                     noDays: 'ningún día', everyDay: 'todos los días',
@@ -866,9 +866,11 @@
                 $('#edDownloadEnd').value = sync ? sync.DownloadEnd : '06:00';
 
                 const statuses = sync ? sync.Statuses : ['OnlyRemote'];
-                $('#edStatuses').innerHTML = STATUS_ORDER.map(k =>
-                    '<label class="rc-check"><input type="checkbox" value="' + k + '"' + (statuses.includes(k) ? ' checked' : '') + '> ' +
-                    STATUS_INFO[k].label + ' <span class="rc-muted">(' + STATUS_INFO[k].hint + ')</span></label>').join('');
+                $('#edStatuses').innerHTML = '<label class="rc-check"><input type="checkbox" data-all="1"> <b>' + t('allKinds') + '</b></label>' +
+                    STATUS_ORDER.map(k =>
+                        '<label class="rc-check"><input type="checkbox" value="' + k + '"' + (statuses.includes(k) ? ' checked' : '') + '> ' +
+                        STATUS_INFO[k].label + ' <span class="rc-muted">(' + STATUS_INFO[k].hint + ')</span></label>').join('');
+                syncAllKinds();
 
                 const f = sync ? sync.Filter : {};
                 $('#edText').value = f.Text || '';
@@ -932,6 +934,16 @@
                     '<option value="' + esc(p) + '">' + esc(p) + (libs.length > 1 ? ' (' + esc(l.Name) + ')' : '') + '</option>')).join('') ||
                     '<option value="">' + t('tickLocal') + '</option>';
                 if (current && [...$('#edLibFolder').options].some(o => o.value === current)) $('#edLibFolder').value = current;
+            }
+
+            function kindBoxes() { return [...$('#edStatuses').querySelectorAll('input:not([data-all])')]; }
+
+            // The "All" box is checked when every kind is, and half-checked when only some are.
+            function syncAllKinds() {
+                const boxes = kindBoxes(), on = boxes.filter(b => b.checked).length;
+                const all = $('#edStatuses').querySelector('input[data-all]');
+                all.checked = on === boxes.length;
+                all.indeterminate = on > 0 && on < boxes.length;
             }
 
             function updateDestination() {
@@ -1016,7 +1028,7 @@
                     DownloadDays: getDays('#edDownloadDays'),
                     DownloadStart: $('#edDownloadStart').value,
                     DownloadEnd: $('#edDownloadEnd').value,
-                    Statuses: [...$('#edStatuses').querySelectorAll('input:checked')].map(i => i.value),
+                    Statuses: kindBoxes().filter(i => i.checked).map(i => i.value),
                     Filter: {
                         Text: $('#edText').value,
                         YearFrom: num('#edYearFrom'),
@@ -1707,6 +1719,10 @@
             $('#rcNewSync').addEventListener('click', () => openEditor(null));
             $('#edLocal').addEventListener('change', () => onLocalChanged(null));
             $('#edDestLibrary').addEventListener('change', updateDestination);
+            $('#edStatuses').addEventListener('change', (ev) => {
+                if (ev.target.dataset.all) for (const b of kindBoxes()) b.checked = ev.target.checked;
+                syncAllKinds();
+            });
             $('#edDestCustom').addEventListener('change', updateDestination);
             $('#edCustomPath').addEventListener('focus', pickerOpen);
             $('#edCustomPath').addEventListener('click', pickerOpen);

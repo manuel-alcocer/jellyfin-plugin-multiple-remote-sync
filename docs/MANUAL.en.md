@@ -102,7 +102,7 @@ Press **+ New synchronization**. The form has six steps:
 - **Downloads**: days and a *from–to* window. If "to" is earlier than "from", the window ends the
   next day (e.g. 23:00–06:00).
 
-**4 · Kinds of differences** you are interested in:
+**4 · Kinds of differences** you are interested in (**All** ticks or unticks every kind):
 
 | Kind | Meaning |
 |---|---|
@@ -111,6 +111,9 @@ Press **+ New synchronization**. The form has six steps:
 | In alternate folder | Already downloaded into a folder outside the library. |
 | Same | You have an identical copy. |
 | Only local | Only you have it (informational, nothing is downloaded). |
+
+The kinds you tick are the tabs you see in **View**, the counts on the sync card and what
+*Automatically queue…* queues. What you don't tick is neither shown nor downloaded.
 
 **5 · Filter**: text (title, series, artist, album, file name), year range, minimum resolution (movies and TV shows),
 lossless only (music) and, for "Different", only when the remote copy is better.
