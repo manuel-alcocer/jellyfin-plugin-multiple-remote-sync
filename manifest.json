@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.5.0.0",
+        "changelog": "## [1.5.0](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/compare/v1.4.0...v1.5.0) (2026-12-07)\n\n### Features\n\n* All checkbox for the kinds of differences ([2c00946](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/commit/2c00946112a325dabc6ff77650e7eb8a64ff4d40))",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/releases/download/v1.5.0/multiple-remote-sync_1.5.0.0.zip",
+        "checksum": "3d5065082f5c8c732360068fa4eed41c",
+        "timestamp": "2026-12-07T06:27:13Z"
+      },
+      {
         "version": "1.4.0.0",
         "changelog": "## [1.4.0](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/compare/v1.3.0...v1.4.0) (2026-12-07)\n\n### Features\n\n* TV show libraries (series, seasons and episodes) ([6dab06c](https://github.com/manuel-alcocer/jellyfin-plugin-multiple-remote-sync/commit/6dab06c313e63e1028c1ebbe45970addb40e0f93))",
         "targetAbi": "12.0.0.0",
